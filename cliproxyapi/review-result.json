@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.9",
-  "commit": "bdf40d5214b32a449547cca11cd53a1361ede83d",
+  "version": "v8.1.10",
+  "commit": "5a7bc06238d87b834ea1ff7b9e54e725daafd409",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.8",
-    "commit": "dbe641f286a489ecb39e3c041c554371e6add864",
-    "central_repository_commit": "a2d95bd2613e348e2668c15e555caaadde518354",
-    "review_result_sha256": "5cdb841cb3261e2b6c9e595abac8728b81f6d8ea3e48dd8a6bbc6ebf89cec247"
+    "version": "v8.1.9",
+    "commit": "bdf40d5214b32a449547cca11cd53a1361ede83d",
+    "central_repository_commit": "1a515304b6074e7d44c7b96f13c175e29653023a",
+    "review_result_sha256": "d0110cf872b99650cce6c977ff1bd0468874e6462d4a502a8647835163ec2407"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.9",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.10",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false
@@ -21,22 +21,21 @@
     "change": "Only workflow source SHA changes; Dockerfile unchanged."
   },
   "coverage": {
-    "changed_paths": 354,
-    "compare_files_truncated_at": 300,
-    "non_test_paths": 171,
-    "test_paths": 183,
-    "production_diff_lines": 54154,
-    "import_only_hunks": 51,
-    "substantive_diff_lines": 53596,
-    "method": "Trees untruncated; change set recomputed from trees; non-test blobs fetched by blob SHA. Full substantive diff screened; all new URLs, HTTP requests, credential headers, env reads, listeners, dialers, embeds and templates traced. Executor/translator payload logic screened, not line-read."
+    "changed_paths": 143,
+    "compare_files": 143,
+    "non_test_paths": 64,
+    "test_paths": 79,
+    "production_diff_lines": 8487,
+    "import_only_hunks": 4,
+    "substantive_diff_lines": 8454,
+    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new URLs, HTTP requests, env reads, exec or embeds); new management route and Home changes read."
   },
   "semantic_findings": [
-    "Antigravity: new AICode path to Google endpoints (aicode.googleapis.com, businessaicode.googleapis.com, preprod sandbox, oauth2.googleapis.com token); OAuth client constants unchanged from baseline. Optional operator env USE_AICODE / AICODE_ENDPOINT_URL / ANTIGRAVITY_MODEL_ENDPOINT_URL override the endpoint but are normalised to https or http loopback only.",
-    "Antigravity grounding: resolves vertexaisearch.cloud.google.com grounding redirects via the same Antigravity base URL; returned redirect must be https.",
-    "Home: AICode token request sent over the existing Home channel with only a SHA-256 of the observed access token; expiry capped at 24h.",
-    "Copilot auto/fusion: calls only TrustedAPI githubcopilot hosts; fusion text/template renders embedded fixed prompt templates (phases.tmpl, judge/critic system text) with JSON/fence helpers; base64 decodes client data URLs only.",
-    "Antigravity OAuth login callback listener binds 127.0.0.1; codex refresh journal wraps the existing transport dialer for connection tracking; payload_query_eval is a JSON predicate matcher (no code execution); secret_redaction adds log redaction helpers.",
-    "No new exec, file writes beyond existing OAuth wait-file cleanup, or linkname."
+    "New DELETE /v8/management/routing/session-affinity releases local session bindings; registered under the existing v8 management middleware.",
+    "Home AICode token grant parsing and policy-denied mapping over the existing Home channel.",
+    "Antigravity signature ownership, compaction validation, Google error-info parsing, selector/session cache and LCP changes: local state and payload logic.",
+    "Codex refresh journal adds errno classification only (syscall constants compared, no syscalls).",
+    "No new hosts, credential headers, exec, env reads, file writes or embeds."
   ],
   "dependency_review": {
     "changed_modules": 0
@@ -44,21 +43,20 @@
   "other_upstreams": [
     {
       "repository": "Willxup/cpa-usage-keeper",
-      "version": "v2.1.2",
-      "conclusion": "无新版"
+      "version": "v2.2.0",
+      "commit": "fdbce58d2701905ec6f79f56b305137f2c6c9b17",
+      "conclusion": "通过"
     },
     {
       "repository": "nicholas-fedor/watchtower",
       "version": "v1.24.3",
-      "commit": "eefdc7a89a54d678e81ba472e92fd0796dfd3230",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.9/",
+  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.10/",
   "limitations": [
     "Static malicious-code increment only.",
     "No upstream execution/tests/scanning.",
-    "Native plugins and external Home not newly approved.",
     "No deployment or service restart."
   ]
 }
