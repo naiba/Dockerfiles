@@ -1,3 +1,18 @@
+# Watchtower v1.24.3 中央交付增量审查
+
+**结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**
+
+基线 v1.24.2 `c1b68f690828b7cb0270d74a51db4eefd483d3c9` → 候选 v1.24.3 `eefdc7a89a54d678e81ba472e92fd0796dfd3230`。正式 release 非 draft/prerelease，annotated tag 对象 `9a6091d4b030544beb593fecb6254d2b5408d82f` 解引用到候选完整 SHA。
+
+- 40 个变更路径，与 compare 一致；从 `main` 静态可达的实质差异 1,145 行全量筛查，重建/清理/重启相关改动逐段阅读。
+- **代码：** 新增 `IsWatchtowerInstance`，把自更新用的临时编排容器排除在清理和作用域匹配之外；重启分组、排序和进度状态调整；去掉启动时 1 秒等待。没有新 URL、进程执行、环境变量、文件写入或 Docker 权限/挂载变化。
+- **依赖：** 8 个 require 变化，6 个在构建中可达（compose v5.8.1、fasthttp v1.81.0 等），新旧 zip 的 h1 与 go.sum、sum.golang.org 一致，可达包差异筛查无敏感新增。
+- `go 1.27.4` 未变，builder 摘要与 COPY 白名单不变，仅更新版本与源码 pin；批准门禁已重算散列。审查后按中央参数本地编译 amd64/arm64 验证通过。
+
+[增量证据](incremental-review-evidence.json)；[批准门禁](review-approval.json)；本地证据 `/root/upstream-release-review/watchtower-v1.24.3/`。不部署或重启服务。以下为历史记录。
+
+---
+
 # Watchtower v1.24.2 中央交付增量审查
 
 **结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**

@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.8",
-  "commit": "dbe641f286a489ecb39e3c041c554371e6add864",
+  "version": "v8.1.9",
+  "commit": "bdf40d5214b32a449547cca11cd53a1361ede83d",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.7",
-    "commit": "47f18e4d82bd72f7d2b5ecf5ede93e4837a4625e",
-    "central_repository_commit": "fc6ff7a513ed2f095e2c1eff1d10ec10c71e20ec",
-    "review_result_sha256": "dcbe4a1d5c5d007de31ee2fa211fbd2501fcd0294e2e8886fed14dba5db054b7"
+    "version": "v8.1.8",
+    "commit": "dbe641f286a489ecb39e3c041c554371e6add864",
+    "central_repository_commit": "a2d95bd2613e348e2668c15e555caaadde518354",
+    "review_result_sha256": "5cdb841cb3261e2b6c9e595abac8728b81f6d8ea3e48dd8a6bbc6ebf89cec247"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.8",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.9",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false
@@ -21,20 +21,22 @@
     "change": "Only workflow source SHA changes; Dockerfile unchanged."
   },
   "coverage": {
-    "changed_paths": 75,
-    "compare_files": 75,
-    "non_test_paths": 45,
-    "test_paths": 30,
-    "production_diff_lines": 3542,
-    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Full diff screened; credential file writes, watcher, plugin callback/RPC, management auth-file and refresh chains read; translator/schema logic screened."
+    "changed_paths": 354,
+    "compare_files_truncated_at": 300,
+    "non_test_paths": 171,
+    "test_paths": 183,
+    "production_diff_lines": 54154,
+    "import_only_hunks": 51,
+    "substantive_diff_lines": 53596,
+    "method": "Trees untruncated; change set recomputed from trees; non-test blobs fetched by blob SHA. Full substantive diff screened; all new URLs, HTTP requests, credential headers, env reads, listeners, dialers, embeds and templates traced. Executor/translator payload logic screened, not line-read."
   },
   "semantic_findings": [
-    "Credential token files (Claude/Kimi/xAI/Vertex/file store) now written atomically via misc.WriteFileAtomic: temp file in the same directory, 0600, fsync, rename; same paths as before.",
-    "Watcher also watches the config directory and resolves config symlink targets locally; stale file-snapshot registrations are skipped and re-read.",
-    "Plugin host: host.context.done/wait callbacks and scheduler.pick.cancel limited to the plugin's own callback contexts.",
-    "Management auth-file status re-enable clears stale errors; auto-refresh stop waits for in-flight persistence.",
-    "Codex terminal error mapping, Gemini schema/request formatting: payload logic only.",
-    "No new hosts, credential headers, exec, env reads or embeds."
+    "Antigravity: new AICode path to Google endpoints (aicode.googleapis.com, businessaicode.googleapis.com, preprod sandbox, oauth2.googleapis.com token); OAuth client constants unchanged from baseline. Optional operator env USE_AICODE / AICODE_ENDPOINT_URL / ANTIGRAVITY_MODEL_ENDPOINT_URL override the endpoint but are normalised to https or http loopback only.",
+    "Antigravity grounding: resolves vertexaisearch.cloud.google.com grounding redirects via the same Antigravity base URL; returned redirect must be https.",
+    "Home: AICode token request sent over the existing Home channel with only a SHA-256 of the observed access token; expiry capped at 24h.",
+    "Copilot auto/fusion: calls only TrustedAPI githubcopilot hosts; fusion text/template renders embedded fixed prompt templates (phases.tmpl, judge/critic system text) with JSON/fence helpers; base64 decodes client data URLs only.",
+    "Antigravity OAuth login callback listener binds 127.0.0.1; codex refresh journal wraps the existing transport dialer for connection tracking; payload_query_eval is a JSON predicate matcher (no code execution); secret_redaction adds log redaction helpers.",
+    "No new exec, file writes beyond existing OAuth wait-file cleanup, or linkname."
   ],
   "dependency_review": {
     "changed_modules": 0
@@ -47,14 +49,16 @@
     },
     {
       "repository": "nicholas-fedor/watchtower",
-      "version": "v1.24.2",
-      "conclusion": "无新版"
+      "version": "v1.24.3",
+      "commit": "eefdc7a89a54d678e81ba472e92fd0796dfd3230",
+      "conclusion": "通过"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.8/",
+  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.9/",
   "limitations": [
     "Static malicious-code increment only.",
     "No upstream execution/tests/scanning.",
+    "Native plugins and external Home not newly approved.",
     "No deployment or service restart."
   ]
 }

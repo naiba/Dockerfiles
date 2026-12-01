@@ -1,284 +1,124 @@
 {
   "schema_version": 1,
   "repository": "nicholas-fedor/watchtower",
-  "baseline_commit": "f45081047d683daceb9d3196dc8569bb6b534879",
-  "baseline_version": "v1.24.1",
-  "candidate_commit": "c1b68f690828b7cb0270d74a51db4eefd483d3c9",
-  "candidate_version": "v1.24.2",
-  "candidate_tag_object": "25684c0ede7468fb7393aa6a84e8635fa68a958f",
+  "baseline_commit": "c1b68f690828b7cb0270d74a51db4eefd483d3c9",
+  "baseline_version": "v1.24.2",
+  "candidate_commit": "eefdc7a89a54d678e81ba472e92fd0796dfd3230",
+  "candidate_version": "v1.24.3",
+  "candidate_tag_object": "9a6091d4b030544beb593fecb6254d2b5408d82f",
   "conclusion": "通过",
   "scope": "已批准中央源码白名单、固定 Go builder 与 scratch 运行边界内的静态恶意行为增量审查",
   "whole_upstream_release_approved": false,
   "previous_approved_increment": {
-    "central_commit": "8f2e6f0cfd0da84b46976871e121d8a9ad752d33",
+    "central_commit": "bd9912f7ce26eeebb4e51053f99776e9a3eb3421",
     "path": "watchtower/incremental-review-evidence.json",
-    "sha256": "525e2673e9e26b8323799a6be659d042c67de0fa4d264205986e3e52790cd728"
+    "sha256": "623beb55bab896a383563bf1b88123b1eda136b8b534adbca2417dbe70b66b79"
   },
   "identity": {
-    "release": "https://github.com/nicholas-fedor/watchtower/releases/tag/v1.24.2",
+    "release": "https://github.com/nicholas-fedor/watchtower/releases/tag/v1.24.3",
     "draft": false,
     "prerelease": false,
-    "tag_object_dereferenced": "commit c1b68f690828b7cb0270d74a51db4eefd483d3c9"
+    "tag_object_dereferenced": "commit eefdc7a89a54d678e81ba472e92fd0796dfd3230"
   },
   "coverage": {
-    "tree_changed_paths": 159,
-    "compare_files": 159,
-    "build_reachable_changed_go_files": 53,
-    "build_reachable_substantive_diff_lines": 9322,
-    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA and re-hashed. Static reachability from main (98 packages, all under cmd/ and internal/). Reachable substantive diff screened in full; container recreate, self-update orchestrator and git credential/API chains read."
+    "tree_changed_paths": 40,
+    "compare_files": 40,
+    "build_reachable_substantive_diff_lines": 1145,
+    "method": "Trees untruncated; change set equals compare; blobs verified by SHA; static reachability from main (98 packages under cmd/ and internal/); reachable substantive diff screened in full and recreate/cleanup/restart hunks read."
   },
   "in_module_findings": [
-    "Recreate of rebound containers re-attaches only the container's own existing anonymous volumes found in inspect Mounts (nocopy); no host paths are added.",
-    "Self-update orchestrator (existing feature): env constants exported and WT_ORCHESTRATOR_NETWORK_CONTAINER added, set by Watchtower itself on its helper container.",
-    "Git auth and provider tag/API calls stay on the repository's clone host or the operator-configured API origin.",
-    "No new URLs, exec, file writes or embeds; only env reads are existing WATCHTOWER_COOLDOWN_PLATFORM_* and orchestrator variables."
+    "IsWatchtowerInstance excludes ephemeral self-update orchestrator containers from cleanup/scope matching; restart group, sorter and progress state changes; removal of a 1s startup sleep.",
+    "No new URLs, exec, env, file writes, Docker privilege or mount changes."
   ],
   "dependency_review": {
     "go_directive": "1.27.4 unchanged (builder unchanged)",
-    "changed_requires": 21,
-    "changed_and_build_reachable": 17,
-    "provenance": "Every changed build-reachable module: old and new zips from proxy.golang.org, h1 matched go.sum and sum.golang.org.",
-    "findings": [
-      "docker/secrets-engine client v0.2.2→v1.0.0 (+secrets v1.0.0): connectrpc replaced by an in-house protobuf-over-HTTP client whose only transport dials the local standalone unix socket; no remote host.",
-      "shoutrrr v0.25.1: Discord/JSON client requests built from operator-configured notification URLs.",
-      "No other sensitive additions in reachable dependency packages."
-    ],
+    "changed_requires": 8,
+    "changed_and_build_reachable": 6,
+    "provenance": "Every changed build-reachable module: old/new zips from proxy.golang.org, h1 matched go.sum and sum.golang.org; reachable-package diffs screened with no sensitive additions.",
     "modules": [
       {
-        "module": "github.com/docker/cli",
+        "module": "github.com/docker/compose/v5",
         "old": [
-          "v29.10.0+incompatible"
+          "v5.8.0"
         ],
-        "new": "v29.10.1+incompatible",
-        "old_h1": "h1:lCL+clBUJnHsmjBCr6TwvfQFkmBidPxi5SkuXCoYxc0=",
-        "new_h1": "h1:0wlyVoe0snmKYUUjJuhoR0HiSqRHQonKVcZzT7LwkVM=",
+        "new": "v5.8.1",
+        "old_h1": "h1:UA+EN1bHwms7LQHftNyQp0cNN+Jj1z0FBx0IyCSAHms=",
+        "new_h1": "h1:b6Y695MqWVstDjC3QWbKq2N8Gd3Au8rt5+qMao00xD8=",
         "sumdb_verified": true,
-        "reachable_packages": 40,
-        "changed_files": 1,
-        "diff_lines": 36,
-        "diff": "github.com_docker_cli.diff"
-      },
-      {
-        "module": "github.com/docker/secrets-engine/client",
-        "old": [
-          "v0.2.2"
-        ],
-        "new": "v1.0.0",
-        "old_h1": "h1:aPvmlzsxNA+C+xgp2F+WiiDbCSAXHC591HscFFOvPOE=",
-        "new_h1": "h1:/zMCWoch4OOoMQoCo257H6siYUuUcQiTZBcX081uQm0=",
-        "sumdb_verified": true,
-        "reachable_packages": 13,
-        "changed_files": 20,
-        "diff_lines": 3509,
-        "diff": "github.com_docker_secrets-engine_client.diff"
-      },
-      {
-        "module": "github.com/docker/secrets-engine/secrets",
-        "old": [],
-        "new": "v1.0.0",
-        "old_h1": null,
-        "new_h1": "h1:29fYA7dLYYN6dbyCoDUX7VVu0usZ8bKvpJolCbs8TAw=",
-        "sumdb_verified": true,
-        "reachable_packages": 1,
-        "changed_files": 6,
-        "diff_lines": 837,
-        "diff": "github.com_docker_secrets-engine_secrets.diff"
-      },
-      {
-        "module": "github.com/docker/secrets-engine/x",
-        "old": [
-          "v0.8.5"
-        ],
-        "new": "v0.10.0",
-        "old_h1": "h1:P7D/YESMjpX18S4ratBgoeJkAFIxgsPxe093uFmgiGc=",
-        "new_h1": "h1:8BjTRq4MkvCXNhmyORZ+Q9fJohH5hv7PLQu9qDzbwbA=",
-        "sumdb_verified": true,
-        "reachable_packages": 1,
-        "changed_files": 6,
-        "diff_lines": 350,
-        "diff": "github.com_docker_secrets-engine_x.diff"
-      },
-      {
-        "module": "github.com/eclipse/paho.golang",
-        "old": [
-          "v0.23.0"
-        ],
-        "new": "v0.24.0",
-        "old_h1": "h1:KHgl2wz6EJo7cMBmkuhpt7C576vP+kpPv7jjvSyR6Mk=",
-        "new_h1": "h1:TcqZlyi9nBu1GhHeD9FPI0y8Lu2mSDRm0Wj/maWVVOw=",
-        "sumdb_verified": true,
-        "reachable_packages": 9,
-        "changed_files": 26,
-        "diff_lines": 2206,
-        "diff": "github.com_eclipse_paho.golang.diff"
+        "reachable_packages": 35,
+        "changed_files": 55,
+        "diff_lines": 1959,
+        "diff": "github.com_docker_compose_v5.diff"
       },
       {
         "module": "github.com/gofiber/contrib/v3/swaggo",
         "old": [
-          "v1.0.17"
+          "v1.0.18"
         ],
-        "new": "v1.0.18",
-        "old_h1": "h1:dKh54NdvpCEr38QoIEOzVEN2RMkSjUny4YyusWOLth4=",
-        "new_h1": "h1:1LiLyq/5TQS9Sqf7afdFHUFojYkqnSmz4y1pkC7c0Fg=",
+        "new": "v1.0.19",
+        "old_h1": "h1:1LiLyq/5TQS9Sqf7afdFHUFojYkqnSmz4y1pkC7c0Fg=",
+        "new_h1": "h1:m3a0KnPlDTMmfbPv83uWvTF9EGitG0E3imlAgK6qFOM=",
         "sumdb_verified": true,
         "reachable_packages": 1,
-        "changed_files": 0,
-        "diff_lines": 0,
+        "changed_files": 1,
+        "diff_lines": 34,
         "diff": "github.com_gofiber_contrib_v3_swaggo.diff"
       },
       {
         "module": "github.com/gofiber/contrib/v3/zerolog",
         "old": [
-          "v1.1.11"
+          "v1.1.12"
         ],
-        "new": "v1.1.12",
-        "old_h1": "h1:dKaBeucKVrPQEQ++iaNzjEYZxccVbeVk3Mw5z92KZDA=",
-        "new_h1": "h1:IRgEJA19hsggIPqjvUQJ5YgMOZ0Bd6UYQE4x+BXG84I=",
+        "new": "v1.1.13",
+        "old_h1": "h1:IRgEJA19hsggIPqjvUQJ5YgMOZ0Bd6UYQE4x+BXG84I=",
+        "new_h1": "h1:XEVl9ZOlOpGaKgtz4qbMuaGj/KdPHn8lAqz9O8odRk4=",
         "sumdb_verified": true,
         "reachable_packages": 1,
         "changed_files": 2,
-        "diff_lines": 186,
+        "diff_lines": 122,
         "diff": "github.com_gofiber_contrib_v3_zerolog.diff"
-      },
-      {
-        "module": "github.com/gofiber/schema",
-        "old": [
-          "v1.10.0"
-        ],
-        "new": "v1.10.2",
-        "old_h1": "h1:d/2/NpHOVD0f29aNvM3KSPmaEDLJZvxW5edtN4Ymd8U=",
-        "new_h1": "h1:mjqtglIvi/+NK3gJTra6wKOaBLZYx+tdNu7xtaCVPOg=",
-        "sumdb_verified": true,
-        "reachable_packages": 1,
-        "changed_files": 3,
-        "diff_lines": 584,
-        "diff": "github.com_gofiber_schema.diff"
-      },
-      {
-        "module": "github.com/klauspost/compress",
-        "old": [
-          "v1.20.4"
-        ],
-        "new": "v1.20.5",
-        "old_h1": "h1:dD0v/bvxtjCBqQu6sx1TNWkalEY5lNTIe+HY9w8TeNI=",
-        "new_h1": "h1:rJj5VjH4xQxbnLphg6eqUcDxRFCw1jpMdDY9qXlrwSs=",
-        "sumdb_verified": true,
-        "reachable_packages": 12,
-        "changed_files": 9,
-        "diff_lines": 551,
-        "diff": "github.com_klauspost_compress.diff"
-      },
-      {
-        "module": "github.com/moby/buildkit",
-        "old": [
-          "v0.35.0"
-        ],
-        "new": "v0.35.1",
-        "old_h1": "h1:5o3kpuDfg6n6vCV9vEIhZ/6rOV4CGiPjt6N8Q7KX6Qo=",
-        "new_h1": "h1:5eMfbpfMFsznXL18kdc8JgxbnHtZsXptuRjzgTvyk3A=",
-        "sumdb_verified": true,
-        "reachable_packages": 50,
-        "changed_files": 2,
-        "diff_lines": 43,
-        "diff": "github.com_moby_buildkit.diff"
       },
       {
         "module": "github.com/moby/extensions",
         "old": [
-          "v0.0.0-20261026144205-2b6b3bd5fa82"
+          "v0.0.0-20261120190433-fb779cf107cd"
         ],
-        "new": "v0.0.0-20261120190433-fb779cf107cd",
-        "old_h1": "h1:T2DOZjfkTNgfBrhJFWJjt/bUEf/jfTRxiMJkPt3XqSY=",
-        "new_h1": "h1:voCyJ2uEbRhz9AAoyaRaqiJJA4CsUioM/H3N6NiZuTc=",
+        "new": "v0.0.0-20261126202744-bf2f48d23d9f",
+        "old_h1": "h1:voCyJ2uEbRhz9AAoyaRaqiJJA4CsUioM/H3N6NiZuTc=",
+        "new_h1": "h1:4Nqa9YOtfKyFhor9qSGjHY0CgvztoyKp3gDOYEH+Iv0=",
         "sumdb_verified": true,
         "reachable_packages": 4,
-        "changed_files": 0,
-        "diff_lines": 0,
+        "changed_files": 2,
+        "diff_lines": 132,
         "diff": "github.com_moby_extensions.diff"
-      },
-      {
-        "module": "github.com/moby/sys/user",
-        "old": [
-          "v0.5.0"
-        ],
-        "new": "v0.5.1",
-        "old_h1": "h1:5+S4lyoavGyX1DGs68NW8xpx48T9+a7ogSUc0KjZg8Y=",
-        "new_h1": "h1:IMM/21OvpU2icUZczWBwLMf8iBEx1bOoiCQqcy1eKu0=",
-        "sumdb_verified": true,
-        "reachable_packages": 1,
-        "changed_files": 4,
-        "diff_lines": 609,
-        "diff": "github.com_moby_sys_user.diff"
-      },
-      {
-        "module": "github.com/nicholas-fedor/shoutrrr",
-        "old": [
-          "v0.25.0"
-        ],
-        "new": "v0.25.1",
-        "old_h1": "h1:3h6t0GSHi0j+KYXTYf2tXdEhM22R/u0gJKznhcM12k8=",
-        "new_h1": "h1:KoWk009bm2YneyPpowW3L8vXtWGR7e6SxhvoaDChTwY=",
-        "sumdb_verified": true,
-        "reachable_packages": 50,
-        "changed_files": 48,
-        "diff_lines": 4537,
-        "diff": "github.com_nicholas-fedor_shoutrrr.diff"
       },
       {
         "module": "github.com/valyala/fasthttp",
         "old": [
-          "v1.79.0"
+          "v1.80.0"
         ],
-        "new": "v1.80.0",
-        "old_h1": "h1:32ur91W4kWG+1s6x3oDlP8/KNmjlZZlUzSSC4p9LSWE=",
-        "new_h1": "h1:10pVr/QLFGbSX8ikDS0i+wOi2AGY2Sy0TACVpoiG+7U=",
+        "new": "v1.81.0",
+        "old_h1": "h1:10pVr/QLFGbSX8ikDS0i+wOi2AGY2Sy0TACVpoiG+7U=",
+        "new_h1": "h1:/mTcnzriVgu17nQU2yKQp0Z53EQcmP6mmH4DNuUC0Eo=",
         "sumdb_verified": true,
         "reachable_packages": 7,
-        "changed_files": 10,
-        "diff_lines": 1446,
+        "changed_files": 4,
+        "diff_lines": 258,
         "diff": "github.com_valyala_fasthttp.diff"
       },
       {
-        "module": "go.opentelemetry.io/auto/sdk",
+        "module": "golang.org/x/tools",
         "old": [
-          "v1.2.1"
+          "v0.53.0"
         ],
-        "new": "v1.2.2",
-        "old_h1": "h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=",
-        "new_h1": "h1:ErNn7NW2t1F9CFBLb9iyPMyLRbcEd07l5m/StCe9AEE=",
+        "new": "v0.53.1-0.20261126161324-9b1bd87ef490",
+        "old_h1": "h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=",
+        "new_h1": "h1:jMAfiKuKkjb76e+fWcp/g6N9v8qK4dyzRSZVVkt+8Fg=",
         "sumdb_verified": true,
-        "reachable_packages": 2,
-        "changed_files": 3,
-        "diff_lines": 51,
-        "diff": "go.opentelemetry.io_auto_sdk.diff"
-      },
-      {
-        "module": "google.golang.org/genproto/googleapis/api",
-        "old": [
-          "v0.0.0-20261116203732-fd2c7689a808"
-        ],
-        "new": "v0.0.0-20261123191846-1e707ab9fbc2",
-        "old_h1": "h1:138uiCpAaz8IK/8xoJcj2MQUWL5MMtaV7ofVoQJpuY8=",
-        "new_h1": "h1:TVEW5ciB4lPlyo3RBDd2JTlUY0vAzMkPlU/qAzC+rqU=",
-        "sumdb_verified": true,
-        "reachable_packages": 1,
-        "changed_files": 0,
-        "diff_lines": 0,
-        "diff": "google.golang.org_genproto_googleapis_api.diff"
-      },
-      {
-        "module": "google.golang.org/genproto/googleapis/rpc",
-        "old": [
-          "v0.0.0-20261116203732-fd2c7689a808"
-        ],
-        "new": "v0.0.0-20261123191846-1e707ab9fbc2",
-        "old_h1": "h1:fTdQSdJnh58Hq9AG3truAGfWr7VEZ3tCU3DE5kDnTDE=",
-        "new_h1": "h1:FCWn4wv5of/ooWpbWDIeOXqI3+h2MGnV7SvvcJ8f+bQ=",
-        "sumdb_verified": true,
-        "reachable_packages": 2,
-        "changed_files": 0,
-        "diff_lines": 0,
-        "diff": "google.golang.org_genproto_googleapis_rpc.diff"
+        "reachable_packages": 14,
+        "changed_files": 2,
+        "diff_lines": 92,
+        "diff": "golang.org_x_tools.diff"
       }
     ]
   },
@@ -295,17 +135,17 @@
   },
   "retained_unverified_boundaries": [
     "Compiler/OS layers trusted by official fixed digest.",
-    "Operator hooks, Docker daemon, credential helpers, secrets-engine daemon, Git/Compose projects and notification endpoints remain external trust boundaries."
+    "Operator hooks, Docker daemon, credential helpers, Git/Compose projects and notification endpoints remain external trust boundaries."
   ],
-  "evidence_root": "/root/upstream-release-review/watchtower-v1.24.2/",
+  "evidence_root": "/root/upstream-release-review/watchtower-v1.24.3/",
   "evidence_sha256": {
-    "manifest.json": "3783adaba62c52364f9148003985189bec7601a3e29b1ded29784719883d9557",
-    "production.diff": "b0647e8eb3e05440517dadc5d7bf1e722041ca706806821f1c777ba686c09152",
-    "reachable.json": "6611517e2bdb7da9fa6b22080b853624ed5ccc8dd163e6899c43ee8b53a81868",
-    "reachable_substantive.diff": "e4aa6d6f15f08ff668118e5dfaff0271192596f997b34d47266e9c03bf1b9559",
-    "head_reachability.json": "ba0a4aaee2a4c247b9c4cb05ed1ed5cb72828fad4bd09bc67bab559c6a330f72",
-    "dep_changes.json": "7501cf40989aaa87146f7b71af22774cff51a7adfe72403540bfecc0c1ac589f",
-    "dep_diffs/summary.json": "b23b99a285815acd7fa0fa13b2da4906ffa0b5e4e43c279510005a17464279e0"
+    "manifest.json": "ddc0269f753b319a30fbd32c2bd7c84cac3a7fcff04ae16ba7b2f76c941cb215",
+    "production.diff": "3fc54857528da7d43669d5f8e542bf98b5af8f400e4dd2078726ad381145a7f2",
+    "reachable.json": "c09460a6c728a4bc0eab62d21c63d5146cce8bf1ca19ae2e40659ce3e6e883c7",
+    "reachable_substantive.diff": "07f3621e5f89a8b648f9b3d281f1cfc9c8f0f43a099b051fa1bfb5ff8e66e4e2",
+    "head_reachability.json": "566d8c2db82a5037b9a7a092244020b393f32f5d40f89c17871363f8ad77bcd2",
+    "dep_changes.json": "79ca641c6151d9bc0efd4ba7f71a57c372fc62b00ec9d417b55ba9c0108f49f3",
+    "dep_diffs/summary.json": "c1ebc9e4e0291f9c34c86272f30fe2ffa21c68b6e583e4b28f4bb70884330506"
   },
-  "execution": "No upstream execution during review; local central-flag compile only after review."
+  "execution": "No upstream execution during review; local central-flag compile (amd64/arm64) after review."
 }
