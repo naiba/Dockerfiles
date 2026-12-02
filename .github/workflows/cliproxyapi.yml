@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLIPROXYAPI_REPOSITORY: https://github.com/router-for-me/CLIProxyAPI.git
-      CLIPROXYAPI_COMMIT: 52532d8f3d082d21360a192c6d76c8783847de97
+      CLIPROXYAPI_COMMIT: 1c0d1cd5fea1cb2aeda5a06358bf74ae9277a3cd
     outputs:
       version: ${{ steps.info.outputs.VERSION }}
     steps:
