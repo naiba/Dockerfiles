@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.13",
-  "commit": "2609fdf2c93df26c4178528166f14f9248c4f1b2",
+  "version": "v8.1.14",
+  "commit": "c5e4a6d61331dc9f5fde088a11f76b75a49db96b",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.12",
-    "commit": "1c0d1cd5fea1cb2aeda5a06358bf74ae9277a3cd",
-    "central_repository_commit": "781cfdf4a9272f5713f408864a48b4b7a27de369",
-    "review_result_sha256": "50302958a9a539209f15e82d702573467d55646b599bf13439188efcbf3b5d6c"
+    "version": "v8.1.13",
+    "commit": "2609fdf2c93df26c4178528166f14f9248c4f1b2",
+    "central_repository_commit": "b39e461a98193ef2154a5834e20f1aa90c1ac29d",
+    "review_result_sha256": "1a226f98d8f781ac80eb32875eff6b37c99be7731d770bcd79da5e16098ee2ba"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.13",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.14",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false
@@ -21,20 +21,21 @@
     "change": "Only workflow source SHA changes; Dockerfile unchanged."
   },
   "coverage": {
-    "changed_paths": 118,
-    "compare_files": 118,
-    "non_test_paths": 58,
-    "test_paths": 60,
-    "production_diff_lines": 6100,
-    "import_only_hunks": 7,
-    "substantive_diff_lines": 6029,
-    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new or removed URLs, HTTP construction, env reads, exec or embeds); the two new Authorization headers and Claude diagnostics read."
+    "changed_paths": 47,
+    "compare_files": 47,
+    "non_test_paths": 25,
+    "test_paths": 22,
+    "production_diff_lines": 2432,
+    "import_only_hunks": 2,
+    "substantive_diff_lines": 2406,
+    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new URLs, HTTP construction, env reads, exec or embeds); every new file read/remove in auth stores traced to its path derivation."
   },
   "semantic_findings": [
-    "Antigravity stream/count-tokens retry after token refresh clones the original request (same URL) and sets the refreshed bearer token; no new destination.",
-    "Claude diagnostics/continuity counters are in-process state injected into the existing request payload; cloaking and request-building refactor.",
-    "Refresh lifecycle, metadata merge, Home dispatch and model registry changes: local state logic.",
-    "No new hosts, exec, env reads, file writes or embeds."
+    "Credential stores (file, git, object, postgres) migrate legacy extension-less auth files to .json: after the .json copy is saved, the old file is removed only if it is a regular file inside the auth directory (or the credential's own absolute path), parses as JSON and its type matches the credential provider; object store deletes the remote legacy object first.",
+    "Postgres store delete now resolves the exact path or its .json fallback; deletion was already part of the baseline delete path.",
+    "Plugin-auth file name resolution only scans .json files in the configured auth dir and matches by provider and identity.",
+    "Claude uTLS transport, Codex service-tier translation, Home session aliases and plugin executor usage: request/state logic on existing endpoints.",
+    "No new hosts, exec, env reads or embeds."
   ],
   "dependency_review": {
     "changed_modules": 0
@@ -51,7 +52,7 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.13/",
+  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.14/",
   "limitations": [
     "Static malicious-code increment only.",
     "No upstream execution/tests/scanning.",
