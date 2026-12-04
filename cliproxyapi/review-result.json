@@ -1,40 +1,41 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.14",
-  "commit": "c5e4a6d61331dc9f5fde088a11f76b75a49db96b",
+  "version": "v8.1.15",
+  "commit": "720de54a1f26acd9dc50b08ae7132ba5ba2fbc80",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.13",
-    "commit": "2609fdf2c93df26c4178528166f14f9248c4f1b2",
-    "central_repository_commit": "b39e461a98193ef2154a5834e20f1aa90c1ac29d",
-    "review_result_sha256": "1a226f98d8f781ac80eb32875eff6b37c99be7731d770bcd79da5e16098ee2ba"
+    "version": "v8.1.14",
+    "commit": "c5e4a6d61331dc9f5fde088a11f76b75a49db96b",
+    "central_repository_commit": "adb6272f1acb2916e881ce4eb0e19a0d720d1d99",
+    "review_result_sha256": "f062d8dbcce7fc274c3142c33bd21d10bf1f503446130e31cd2cc1d43d50d38e"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.14",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.15",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false
   },
   "central_boundary": {
-    "builder": "golang:1.27-alpine3.24, runtime alpine:3.24",
-    "change": "Only workflow source SHA changes; Dockerfile unchanged."
+    "builder": "golang:1.27-alpine3.24",
+    "runtime": "alpine:3.24 -> alpine:3.25 (static CGO_ENABLED=0 binary; tzdata, ca-certificates, busybox wget present in 3.25 for amd64/arm64)",
+    "change": "Workflow source SHA and runtime base image."
   },
   "coverage": {
-    "changed_paths": 47,
-    "compare_files": 47,
-    "non_test_paths": 25,
-    "test_paths": 22,
-    "production_diff_lines": 2432,
-    "import_only_hunks": 2,
-    "substantive_diff_lines": 2406,
-    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new URLs, HTTP construction, env reads, exec or embeds); every new file read/remove in auth stores traced to its path derivation."
+    "changed_paths": 149,
+    "compare_files": 149,
+    "non_test_paths": 85,
+    "test_paths": 64,
+    "production_diff_lines": 8948,
+    "import_only_hunks": 14,
+    "substantive_diff_lines": 8822,
+    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new or removed URLs); every new HTTP request, file read/write traced."
   },
   "semantic_findings": [
-    "Credential stores (file, git, object, postgres) migrate legacy extension-less auth files to .json: after the .json copy is saved, the old file is removed only if it is a regular file inside the auth directory (or the credential's own absolute path), parses as JSON and its type matches the credential provider; object store deletes the remote legacy object first.",
-    "Postgres store delete now resolves the exact path or its .json fallback; deletion was already part of the baseline delete path.",
-    "Plugin-auth file name resolution only scans .json files in the configured auth dir and matches by provider and identity.",
-    "Claude uTLS transport, Codex service-tier translation, Home session aliases and plugin executor usage: request/state logic on existing endpoints.",
+    "Model catalog refresh now builds its own HTTP client with optional operator proxy; sources are unchanged (default router-for-me models.json URLs in unchanged model_updater.go, or operator-configured).",
+    "Claude executor request construction refactored to the same configured base URL; Copilot Grok tool/response translation and plugin stream terminal handling are payload logic.",
+    "Management auth-file field update reads the credential file after resolving its symlink; atomic write temp-file naming change.",
+    "Antigravity auth/credits/request ownership, selector, cooldown and stream changes: state logic on existing endpoints.",
     "No new hosts, exec, env reads or embeds."
   ],
   "dependency_review": {
@@ -52,7 +53,7 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.14/",
+  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.15/",
   "limitations": [
     "Static malicious-code increment only.",
     "No upstream execution/tests/scanning.",
