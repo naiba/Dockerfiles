@@ -6,11 +6,13 @@
   "ref_type": "commit",
   "conclusion": "通过",
   "approved_at": "2026-12-05",
-  "build": "oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build; dist/index.html -> /app/static/management.html",
+  "build": "node:26-trixie-slim with bun from oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build (vite on Node); sha256sum -c against MANAGEMENT_CENTER_SHA256; dist/index.html -> /app/static/management.html",
   "reproducible": {
-    "local_bun": "1.4.5",
     "sha256": "d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a",
-    "equals_release_asset_digest": true
+    "equals_release_asset_digest": true,
+    "local_toolchain": "Node 26 + bun 1.4.5",
+    "ci_gate": "Dockerfile fails unless the build equals the release asset digest",
+    "note": "Building inside oven/bun without Node runs vite under bun and produces a different preload helper; the first CI run did this and was corrected."
   },
   "coverage": {
     "ts_tsx_lines": 77877,

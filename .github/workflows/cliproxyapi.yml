@@ -32,9 +32,12 @@ jobs:
       MANAGEMENT_CENTER_REPOSITORY: https://github.com/router-for-me/Cli-Proxy-API-Management-Center.git
       MANAGEMENT_CENTER_TAG: v1.29.5
       MANAGEMENT_CENTER_COMMIT: d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d
+      # 官方 release 附件 management.html 的 sha256；源码构建必须与之逐字节一致
+      MANAGEMENT_CENTER_SHA256: d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a
     outputs:
       version: ${{ steps.info.outputs.VERSION }}
       panel_version: ${{ steps.info.outputs.PANEL_VERSION }}
+      panel_sha256: ${{ steps.info.outputs.PANEL_SHA256 }}
     steps:
       - uses: actions/checkout@v7
 
@@ -72,8 +75,11 @@ jobs:
         run: |
           PLUS_COMMIT=$(git -C plus-build rev-parse --short HEAD)
           VERSION="$(date +%Y%m%d)-${PLUS_COMMIT}"
-          echo "VERSION=${VERSION}" >> $GITHUB_OUTPUT
-          echo "PANEL_VERSION=${MANAGEMENT_CENTER_TAG}" >> $GITHUB_OUTPUT
+          {
+            echo "VERSION=${VERSION}"
+            echo "PANEL_VERSION=${MANAGEMENT_CENTER_TAG}"
+            echo "PANEL_SHA256=${MANAGEMENT_CENTER_SHA256}"
+          } >> "$GITHUB_OUTPUT"
           echo "Version: ${VERSION}"
 
       # 打包合并后的源码（含 Dockerfile）供 build job 使用
@@ -136,6 +142,7 @@ jobs:
           build-args: |
             VERSION=${{ needs.prepare.outputs.version }}
             PANEL_VERSION=${{ needs.prepare.outputs.panel_version }}
+            PANEL_SHA256=${{ needs.prepare.outputs.panel_sha256 }}
           provenance: false
 
   merge:

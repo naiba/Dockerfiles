@@ -54,16 +54,25 @@ RUN cd /src/cpa-workbuddy \
 # ===========================
 # CPA 默认每 3 小时从 GitHub 下载最新面板；镜像改为内置固定 SHA 的审查版本，
 # 配合 config.yaml 的 management.disable-auto-update-panel: true 使用。
-FROM oven/bun:1.4-debian AS panel-builder
+FROM oven/bun:1.4-debian AS bun-binary
 
+# 上游 release 用 Node + bun：bun 只负责安装依赖，vite 跑在 Node 上。
+# 若在没有 Node 的 oven/bun 镜像里构建，vite 会改由 bun 运行，产物与官方 release 不一致；
+# 用 Node 镜像 + bun 二进制即可逐字节复现官方 management.html。
+FROM node:26-trixie-slim AS panel-builder
+
+COPY --from=bun-binary /usr/local/bin/bun /usr/local/bin/bun
 COPY central-panel/ /src/panel/
 WORKDIR /src/panel
 # --ignore-scripts：不执行任何依赖的安装脚本（只有 sass 的可选依赖 @parcel/watcher 与仅 macOS 的 fsevents 带脚本）
 RUN bun install --frozen-lockfile --ignore-scripts
 ARG PANEL_VERSION=dev
+# 审查时确认的官方 release 附件 sha256；构建结果必须逐字节一致，否则构建失败
+ARG PANEL_SHA256
 # vite.config.ts 优先读取 VERSION 环境变量作为面板版本号（构建上下文里没有 .git）
-RUN VERSION="${PANEL_VERSION}" bun run build \
-    && test -s dist/index.html \
+RUN test -n "${PANEL_SHA256}" \
+    && VERSION="${PANEL_VERSION}" bun run build \
+    && echo "${PANEL_SHA256}  dist/index.html" | sha256sum -c - \
     && cp dist/index.html /management.html
 
 # ===========================

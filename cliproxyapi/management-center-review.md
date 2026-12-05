@@ -7,8 +7,10 @@ CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库�
 结论：**通过**（附说明）。
 
 - **来源：** [router-for-me/Cli-Proxy-API-Management-Center](https://github.com/router-for-me/Cli-Proxy-API-Management-Center)，正式 release `v1.29.5`，tag 直接指向 commit `d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d`。
-- **构建：** `bun install --frozen-lockfile --ignore-scripts`，再 `bun run build`（`tsc && vite build`，用 vite-plugin-singlefile 打成单个 HTML），构建镜像为 `oven/bun:1.4-debian`。
-- **可复现：** 本地用 bun 1.4.5 从该 SHA 构建出的文件，sha256 为 `d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a`，与官方 release 附件 `management.html` 的 digest 逐字节一致。
+- **构建：** 在 `node:26-trixie-slim` 里放入 `oven/bun:1.4-debian` 的 bun 二进制，先 `bun install --frozen-lockfile --ignore-scripts`，再 `bun run build`（`tsc && vite build`，用 vite-plugin-singlefile 打成单个 HTML）。
+  - 这和上游 release.yml 一致：bun 只安装依赖，vite 跑在 Node 上。
+  - 如果在没有 Node 的 oven/bun 镜像里构建，vite 会改由 bun 运行，产物（模块预加载辅助代码）就会和官方不同。第一次 CI 就是这样，已改正。
+- **可复现，并作为构建关卡：** 本地用 Node 26 + bun 1.4.5 从该 SHA 构建出的文件，sha256 为 `d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a`，与官方 release 附件 `management.html` 的 digest 逐字节一致。这个值写在 workflow 的 `MANAGEMENT_CENTER_SHA256` 里，Dockerfile 构建后用 `sha256sum -c` 校验，不一致就构建失败。
 
 **审查范围（如实说明）：** `src/` 约 7.8 万行 TS/TSX，**没有逐行通读**。做法是：
 - 全部源码做模式筛查：外部 URL、`fetch`/axios/XHR、`eval`/`Function`、HTML 注入、`iframe`、`postMessage`、WebSocket/`sendBeacon`、存储读写。
@@ -40,5 +42,5 @@ CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库�
 每次"再来"同时检查面板的最新正式版：
 1. tag 解析到完整 SHA，与 workflow 中的 `MANAGEMENT_CENTER_COMMIT` 比对。
 2. 有新版就审增量；`bun.lock` 变化时用 `bun_lock_registry_check.py` 只核对新增或变化的条目，并确认是否引入新的安装脚本。
-3. 本地构建，与 release 附件的 digest 比对（能复现就记录）。
-4. 审查通过后，更新 workflow 里的 tag 与 commit。
+3. 本地用 Node + bun 构建，与 release 附件的 digest 比对。
+4. 审查通过后，更新 workflow 里的 tag、commit 和 `MANAGEMENT_CENTER_SHA256`。
