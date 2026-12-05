@@ -1,0 +1,58 @@
+# syntax=docker/dockerfile:1
+# CLIProxyAPIPlus 插件版（发布为 :cgo 标签）
+# 与 :latest 使用同一个已审 CLIProxyAPI 源码，区别只在 CGO_ENABLED=1 和 glibc 运行时：
+# 只有 CGO 构建才包含 internal/pluginhost 的 dlopen 加载器；插件商店的 Linux 产物
+# 都链接 glibc（libc.so.6，要求 GLIBC_2.34+），在 Alpine（musl）里加载不了，
+# 所以构建与运行时都用 Debian trixie，与上游官方镜像（debian）一致。
+
+# ===========================
+# Stage 1: 编译 CLIProxyAPIPlus（CGO）
+# ===========================
+FROM golang:1.27-trixie AS api-builder
+
+WORKDIR /build
+
+COPY . .
+
+RUN go mod download
+
+ARG VERSION=dev
+ARG BUILD_DATE
+ARG COMMIT_SHA
+
+RUN CGO_ENABLED=1 GOOS=linux go build \
+    -ldflags="-s -w \
+    -X 'main.Version=${VERSION}-plus' \
+    -X 'main.BuildDate=${BUILD_DATE}' \
+    -X 'main.Commit=${COMMIT_SHA}'" \
+    -o /build/CLIProxyAPIPlus \
+    ./cmd/server/
+
+# ===========================
+# Stage 2: 最终 Runner 镜像（glibc）
+# ===========================
+FROM debian:trixie-slim AS runner
+
+# wget 供健康检查使用（slim 镜像默认没有）
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tzdata ca-certificates wget \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV TZ=Asia/Shanghai
+RUN ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime && \
+    echo "${TZ}" > /etc/timezone
+
+WORKDIR /app
+
+COPY --from=api-builder /build/CLIProxyAPIPlus /app/CLIProxyAPIPlus
+COPY --from=api-builder /build/config.example.yaml /app/config.example.yaml
+
+# 插件默认关闭（config.yaml 中 plugins.enabled: false）；plugins 目录相对工作目录 /app
+RUN mkdir -p /app/logs /app/plugins
+
+EXPOSE 8317
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:8317/v1/models || exit 1
+
+ENTRYPOINT ["./CLIProxyAPIPlus"]

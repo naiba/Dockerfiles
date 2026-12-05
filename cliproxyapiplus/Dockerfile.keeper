@@ -37,6 +37,9 @@ RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 VOLUME ["/data"]
 EXPOSE 8080
+# 中央镜像默认关闭公开排行榜（上游默认 true）：隐藏页面并停止访问 ranking.router-for.ai 与后台同步。
+# 需要时在 compose 中显式设置 RANKING_ENABLED=true 覆盖。
+ENV RANKING_ENABLED=false
 # 与上游一致：先去除 APP_BASE_PATH 两端空白，再探测就绪路由 /readyz。
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 CMD base_path="${APP_BASE_PATH:-}"; \
     base_path="${base_path#"${base_path%%[![:space:]]*}"}"; \

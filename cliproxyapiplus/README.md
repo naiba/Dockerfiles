@@ -5,6 +5,7 @@
 两个镜像都从审查过的固定完整提交构建，发布到同一个包 `ghcr.io/naiba/cliproxyapiplus`。管理面板运行时自动下载，无需构建时集成。
 
 - CLIProxyAPI 镜像: `ghcr.io/naiba/cliproxyapiplus:latest`（构建配置在 [`../cliproxyapi/`](../cliproxyapi/)）
+- CLIProxyAPI 插件版: `ghcr.io/naiba/cliproxyapiplus:cgo`（可加载插件，见下文）
 - CPA Usage Keeper 镜像: `ghcr.io/naiba/cliproxyapiplus:keeper`
 - 支持架构: `linux/amd64`, `linux/arm64`
 
@@ -96,9 +97,19 @@ docker run -d \
 
 同一个 CLIProxyAPI 实例只应运行一个 Usage Keeper 消费用量队列。
 
+**排行榜默认关闭：** 上游默认 `RANKING_ENABLED=true`，本镜像改为 `false`，隐藏排行榜页面并且不访问 `ranking.router-for.ai`。需要时在容器环境变量中显式设置 `RANKING_ENABLED=true`。
+
+## 插件版（`:cgo`）
+
+`:latest` 是 `CGO_ENABLED=0` 的静态 Alpine 镜像，不能加载 CLIProxyAPI 插件。`:cgo` 用同一个已审源码以 `CGO_ENABLED=1` 编译，运行在 Debian trixie（glibc）上，与上游官方镜像一致；插件商店的 Linux 产物都链接 glibc，Alpine（musl）加载不了。
+
+- 插件是**在进程内运行的第三方代码**，能访问 CLIProxyAPI 的全部凭据；插件商店里的插件不在本仓库审查范围内，安装前自行确认来源。
+- 插件默认关闭，需要在 `config.yaml` 中设置 `plugins.enabled: true`。`plugins.dir` 默认 `plugins`，相对工作目录解析为 `/app/plugins`；想让安装的插件在容器重建后保留，需要挂载该目录，例如 `-v $(pwd)/plugins:/app/plugins`。
+- 其他挂载方式与 `:latest` 相同，可以直接把 compose 中的镜像标签从 `latest` 换成 `cgo`。
+
 ## 自动构建（GitHub Actions）
 
-- **CLIProxyAPI**: `.github/workflows/cliproxyapi.yml` 以固定完整 SHA detached checkout `router-for-me/CLIProxyAPI`，用 `cliproxyapi/Dockerfile` 构建，推送 `latest` 和 `YYYYMMDD-<短 SHA>` 标签
+- **CLIProxyAPI**: `.github/workflows/cliproxyapi.yml` 以固定完整 SHA detached checkout `router-for-me/CLIProxyAPI`，用 `cliproxyapi/Dockerfile` 构建，推送 `latest` 和 `YYYYMMDD-<短 SHA>` 标签；同一 workflow 用 `cliproxyapi/Dockerfile.cgo` 构建插件版，推送 `cgo` 和 `YYYYMMDD-<短 SHA>-cgo` 标签
 - **Keeper**: `.github/workflows/cliproxyapiplus-keeper.yml` 获取固定 tag，校验其解析到审查过的完整提交后 detached checkout，用 `cliproxyapiplus/Dockerfile.keeper` 构建，推送 `keeper` 标签
 - **触发**: 修改对应 Dockerfile 或 workflow 时自动构建，也支持 `workflow_dispatch`
 - **多架构**: `linux/amd64` + `linux/arm64`
@@ -107,8 +118,11 @@ docker run -d \
 
 - `ghcr.io/naiba/cliproxyapiplus:latest` - CLIProxyAPI 最新审查版本
 - `ghcr.io/naiba/cliproxyapiplus:YYYYMMDD-<短 SHA>` - CLIProxyAPI 对应日期和源码短 SHA 的构建
+- `ghcr.io/naiba/cliproxyapiplus:cgo` - CLIProxyAPI 插件版（CGO + glibc），与 `latest` 同源
+- `ghcr.io/naiba/cliproxyapiplus:YYYYMMDD-<短 SHA>-cgo` - 插件版对应日期和源码短 SHA 的构建
 - `ghcr.io/naiba/cliproxyapiplus:keeper` - CPA Usage Keeper 最新审查版本
-- `ghcr.io/naiba/cliproxyapiplus:ce` - 已停止更新：原先构建未审查的第三方 `HsnSaboor/CLIProxyAPIPlus`，workflow 已删除，请改用 `latest`
+
+原先构建未审查第三方源码的 `ce` 标签已从 GHCR 删除。
 
 ## 注意事项
 

@@ -35,7 +35,7 @@
     },
     "actual_central_build_note": "Current hashed Dockerfile uses CGO_ENABLED=1 with build-base. Inherited textual CGO description is stale; actual unchanged approved central file is authoritative."
   },
-  "central_boundary_update": "web-builder node:26-alpine3.24 -> node:26-alpine3.25 (static asset output only). go-builder and runtime stay alpine3.24 until golang:*-alpine3.25 exists, keeping the CGO musl pair aligned.",
+  "central_boundary_update": "web-builder node:26-alpine3.24 -> node:26-alpine3.25 (static asset output only). go-builder and runtime stay alpine3.24 until golang:*-alpine3.25 exists, keeping the CGO musl pair aligned. Central image sets ENV RANKING_ENABLED=false (upstream default true) at the operator's request (2026-12-05).",
   "builder_update_2026_11_26": "web-builder node:24-alpine → node:26-alpine3.24 (Node 26 LTS) and go-builder golang:1.26-alpine → golang:1.27-alpine3.24; reviewed v2.1.2 source verified locally with Node 26 npm ci + vite build and Go 1.27.4 CGO build before publishing. Lockfile, entrypoint and alpine:3.24 runtime unchanged.",
   "coverage": {
     "changed_paths": 101,
