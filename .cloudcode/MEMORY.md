@@ -6,7 +6,10 @@
 - 按业务调用链合并阅读和证据记录，遵守输出上限但避免大量过细切片、重复对账及重复覆盖统计。已完成工作保持关闭，只补有理由的调用链缺口；保留语义化命名的证据与进度，观察超时不重做。
 - 边界外未核验项明确披露，不冒充通过，也不默默扩大或改变批准范围。中央交付范围内有实质性证据缺口时仍暂缓；工作量大不是停止审查的理由。
 - 审查与发布不授权直接部署或重启服务器。具体静态审查范围、结论及提交规范遵循 AGENTS.md。
-- 仓库的三个固定 SHA 受审上游为 router-for-me/CLIProxyAPI（`.github/workflows/cliproxyapi.yml`，交付 cliproxyapiplus:latest）、Willxup/cpa-usage-keeper（`cliproxyapiplus-keeper.yml`，交付 :keeper）和 nicholas-fedor/watchtower（`watchtower.yml`）；旧的浮动 CLIProxyAPIPlus `ce` workflow 及其 Dockerfile 已按用户要求删除（`ce` 标签停止更新）。
+- 仓库的三个固定 SHA 受审上游为 router-for-me/CLIProxyAPI（`.github/workflows/cliproxyapi.yml`，交付 cliproxyapiplus:latest）、Willxup/cpa-usage-keeper（`cliproxyapiplus-keeper.yml`，交付 :keeper）和 nicholas-fedor/watchtower（`watchtower.yml`）；旧的浮动 CLIProxyAPIPlus `ce` workflow、Dockerfile 及 GHCR `ce` 标签均已删除。
+- CLIProxyAPI 另发布插件版 `:cgo`（`cliproxyapi/Dockerfile.cgo`，golang trixie + debian:trixie-slim，CGO_ENABLED=1），与 `:latest` 同一 pin、同一 workflow matrix。插件商店 Linux 产物链接 glibc，所以该版本不能换成 Alpine；审查 CLIProxyAPI 新版时要同时覆盖 cgo 构建标签下的文件（目前只多 internal/pluginhost 的 *_unix.go、shadow.go、support_cgo.go），并检查 trixie 之后的 Debian 版本。
+- 用户要求：Keeper 中央镜像默认 `RANKING_ENABLED=false`（Dockerfile.keeper 的 ENV）。
+- Keeper 与 CLIProxyAPI 部署在 nezha server 4（Oracle_Edo），compose 在 `/var/lib/nbdata/cliproxyapiplus/`，使用 `:latest` 与 `:keeper`；只读核对，不改配置、不重启。
 - 查新版时必须把最新 release 的 tag 解析到完整 commit SHA 再与 pin 比对，不能只比 tag 名或用未认证 curl 的缓存结果。
 - 上游 compare 文件列表上限 300，超过时用两端完整 tree 重算变更清单；可复用 `/root/upstream-release-review/` 下的 collect_fixed_sha_diff.py、split_import_only_hunks.py、go_module_reachable_packages.py、go_cross_module_reachability.py、go_dependency_reachable_diff.py。Keeper 用 `MAIN_PACKAGE=cpa-usage-keeper/cmd/server` 加 `cgo` 标签（模块名无点号，脚本已修正为照样遍历模块内导入）；npm lock 变化用 npm_lock_diff.py 核对 registry integrity/tarball 与安装脚本。go-sqlite3 升级时把 C 源码与 sqlite.org 官方 amalgamation 比对。
 - Watchtower Dockerfile 用 GOTOOLCHAIN=local 固定 builder 摘要；上游 go.mod 的 go 版本升高时必须同步换官方 golang alpine builder 摘要，并重算 review-approval.json 中的构建文件散列。
