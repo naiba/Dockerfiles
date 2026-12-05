@@ -3,7 +3,7 @@
 # Build context is cpa-usage-keeper source pinned by the workflow.
 
 # Node 26 为当前 LTS（上游 Dockerfile 仍为 node:24）；升级前已用 Node 26 本地验证 npm ci 与构建
-FROM node:26-alpine3.24 AS web-builder
+FROM node:26-alpine3.25 AS web-builder
 WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci

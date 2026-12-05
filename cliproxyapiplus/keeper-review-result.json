@@ -1,11 +1,11 @@
 {
   "status": "通过",
   "repository": "Willxup/cpa-usage-keeper",
-  "tag": "v2.2.0",
-  "base": "047ae17d6df33e643af054a47433ac7aec4179aa",
-  "candidate": "fdbce58d2701905ec6f79f56b305137f2c6c9b17",
-  "approved_at": "2026-12-01",
-  "scope": "固定 SHA 增量和既有中央构建/运行边界；仅静态恶意行为审查。",
+  "tag": "v2.2.1",
+  "base": "fdbce58d2701905ec6f79f56b305137f2c6c9b17",
+  "candidate": "ee142df20b04b90d5acf7749e1eff02f932e1113",
+  "approved_at": "2026-12-05",
+  "scope": "Static malicious-code review of fdbce58...ee142df within the central Dockerfile.keeper boundary (npm ci incl. dev deps, vite build, CGO go build, alpine runtime).",
   "boundary": {
     "locked_at": "2026-10-31T00:31:04.509206+00:00",
     "central_commit": "c28336b72407e416535cdadc7b67c3224218bcc1",
@@ -35,34 +35,37 @@
     },
     "actual_central_build_note": "Current hashed Dockerfile uses CGO_ENABLED=1 with build-base. Inherited textual CGO description is stale; actual unchanged approved central file is authoritative."
   },
-  "central_boundary_update": {
-    "date": "2026-11-18",
-    "change": "web-builder node:22-alpine → node:24-alpine (upstream v2.1.1 Dockerfile uses node:24.22.1-alpine); HEALTHCHECK switched to upstream's trimmed APP_BASE_PATH + /readyz probe (route present in internal/api/health.go at 5c97bee). Dependency lockfile, npm ci/build, Go builder and alpine:3.24 runtime unchanged."
-  },
+  "central_boundary_update": "web-builder node:26-alpine3.24 -> node:26-alpine3.25 (static asset output only). go-builder and runtime stay alpine3.24 until golang:*-alpine3.25 exists, keeping the CGO musl pair aligned.",
   "builder_update_2026_11_26": "web-builder node:24-alpine → node:26-alpine3.24 (Node 26 LTS) and go-builder golang:1.26-alpine → golang:1.27-alpine3.24; reviewed v2.1.2 source verified locally with Node 26 npm ci + vite build and Go 1.27.4 CGO build before publishing. Lockfile, entrypoint and alpine:3.24 runtime unchanged.",
   "coverage": {
-    "changed_paths": 358,
-    "compare_files_truncated_at": 300,
-    "non_test_files": 230,
-    "non_test_diff_lines": 33168,
-    "test_paths_verified": 128,
-    "method": "Change set recomputed from both trees; blobs verified by SHA; all new outbound HTTP, management calls, SQL execution and web network/dynamic-code patterns traced; new ranking package read in full."
+    "changed_paths": 101,
+    "compare_files": 101,
+    "non_test_paths": 68,
+    "test_paths": 33,
+    "binary": 1,
+    "production_diff_lines": 7094,
+    "method": "Trees untruncated; change set equals compare. Go source diff read in full (API key plaintext toggle, quota UA strings, ranking board names, sync log filter). Web diff screened for network/dynamic-code patterns; new components checked for imports and network calls. Binary ecpa-mark.webp is a 64x64 VP8 image (EasyCLIProxyAPI icon, MIT notice added)."
   },
   "dependency_review": {
-    "added": [
-      "golang.org/x/sync v0.9.0 (go.sum h1 equals sum.golang.org; tag v0.9.0 on go.googlesource.com; used for singleflight in ranking)"
-    ],
-    "web": "package.json/package-lock.json unchanged",
-    "upstream_dockerfile": "upstream switched to node:24-alpine3.24 / golang:1.26-alpine3.24; central Dockerfile.keeper (node:26-alpine3.24, golang:1.27-alpine3.24) unchanged"
+    "go": "go-sqlite3 v1.14.48->v1.14.53, x/crypto v0.59.0, x/net v0.63.0, x/sync v0.25.0, x/sys v0.50.0, x/text v0.44.0: all go.sum h1 equal sum.golang.org. Reachable-package diffs (cgo build tags) screened: no exec, env, file writes, dials or new URLs. go-sqlite3 C sources equal official SQLite 3.54.1 amalgamation (sqlite.org SHA3 92281c86...) apart from the usual USE_LIBSQLITE3 wrapper.",
+    "web": "package-lock: 66 changed (4 new: @humanfs/types, @isaacs/nonrecursive-glob-match, @vitest/mocker, obug; all dev), 75 removed; every changed entry resolves to registry.npmjs.org with integrity and tarball equal to registry metadata; no new install scripts (only prepare scripts, not run for registry installs). @isaacs/nonrecursive-glob-match 1.1.0 tarball inspected: pure glob matching, no Node built-ins, env or eval. Only runtime dep change: i18next 26.3.4.",
+    "upstream_dockerfile": "upstream adds apk upgrade in runtime; central Dockerfile.keeper does not use it."
   },
   "findings": [
-    "New optional public ranking (internal/ranking) talks to https://ranking.router-for.ai, an open-source service of the same router-for-me organisation (github.com/router-for-me/cpa-usage-ranking). RANKING_ENABLED defaults to true and only shows the pages; nothing is reported until an admin explicitly starts registration and completes GitHub OAuth. Once active, it uploads daily per-model aggregates (token counts, request/success counts, TTFT/latency averages) plus the CPA server-id or a random UUID; no prompts, API keys or credentials. Leaderboard/avatar reads proxy GETs to the same host when the page is opened (admin or API-key viewer). Registration, sync and withdraw routes are admin-only.",
-    "Usage-overview migration builds staging-table SQL from fixed internal identifiers; other query changes parameterised.",
-    "Web: ranking and usage UI; only same-origin API calls plus window.open for the GitHub OAuth authorize URL; no eval or dynamic script."
+    "HIDE_API_KEY_PLAINTEXT (default false) optionally omits native API key plaintext from the admin settings API.",
+    "Quota probe User-Agent strings updated; same endpoints.",
+    "Frontend RANKING_SERVICE_URL is only an href to the already-reviewed ranking host.",
+    "No new outbound hosts, exec, or credential flows."
   ],
   "operator_note": "Set RANKING_ENABLED=false on the Keeper container to hide ranking pages and disable any ranking network access.",
-  "local_build_verification": "Node 26 npm ci + vite build and Go 1.27.4 CGO build of fdbce58 succeeded locally before publishing.",
+  "local_build_verification": "Node 26.14 npm ci + vite build and Go 1.27.4 CGO build of ee142df succeeded locally before publishing.",
   "history": [
+    {
+      "tag": "v2.2.0",
+      "commit": "fdbce58d2701905ec6f79f56b305137f2c6c9b17",
+      "status": "通过",
+      "approved_at": "2026-12-01"
+    },
     {
       "tag": "v2.1.2",
       "commit": "047ae17d6df33e643af054a47433ac7aec4179aa",
@@ -89,5 +92,5 @@
       "approved_at": "2026-10-31T00:45:25Z"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/keeper-v2.2.0/"
+  "local_evidence_directory": "/root/upstream-release-review/keeper-v2.2.1/"
 }
