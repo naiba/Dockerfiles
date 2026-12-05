@@ -1,0 +1,59 @@
+# 内置插件静态源码审查
+
+镜像 `ghcr.io/naiba/cliproxyapiplus:latest` 在构建时用下列固定 SHA 的源码编译插件，放进 `/app/plugins/`。不从插件商店下载二进制：Release 里的 `.so` 由作者自行上传，无法证明与源码一致。
+
+审查范围：每个插件第一次审查时，读完 c-shared 主包能到达的全部非测试源码；依赖核对来源，并复用已批准的基线。插件升级时，与 CLIProxyAPI 一样只审"已批准 SHA → 新正式版 SHA"的增量。审查没有执行上游代码、运行测试或扫描。结构化记录见 [`plugins-review-result.json`](plugins-review-result.json)。
+
+## antigravity-priority v1.4.2
+
+结论：**通过**（附注意事项）。
+
+- **来源：** [ygq-future/antigravity-priority](https://github.com/ygq-future/antigravity-priority)，正式 release `v1.4.2`，tag 直接指向 commit `185a3ff860c8e4c524eef2cc3026e565a68ff66a`。
+- **构建：** `go build -buildmode=c-shared -trimpath -ldflags="-s -w" .`，与上游 release.yml 相同。
+- **规模：** 12 个包、97 个文件、约 2.7 万行，全部是标准库，没有第三方依赖；`cmd/devserver` 不进入构建。
+- **网络：**
+  - 访问 Antigravity 官方的 `daily-cloudcode-pa.googleapis.com`（限额汇总、loadCodeAssist、预热时调用 generateContent），全部经 CPA 的 `host.http` 回调发出。
+  - 插件唯一直接发出的请求，是 GET `raw.githubusercontent.com/ygq-future/magpie-prompt-guard/main/phrases.json`。
+- **凭据：** 通过 `host.auth.get` 读取 Antigravity 认证文件，取 access_token 和 project_id，只放进上面 Google 端点请求的 Authorization 头。
+- **写入：**
+  - 只改认证文件里的 `priority` 和 `disabled` 字段（原子替换）；`auto_apply` 默认关闭，只出计划，不改文件。
+  - 状态文件写在 `data/antigravity-priority/`。
+- **管理页面：** 只请求同源的 `/v0/management/plugins/antigravity-priority/*`，带管理密钥；没有外部脚本或资源，只有两个 GitHub 链接。
+
+**注意事项：**
+1. **Prompt Guard（默认关闭）：** 开启后会按"查找/替换"规则改写发往 Antigravity 的 system prompt。规则来自作者仓库 **main 分支**上的 `phrases.json`，开启状态下每次启动都会同步，远程新增的规则默认生效，等于作者可以远程改写你的提示词。建议保持关闭。
+2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
+3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
+
+## cpa-workbuddy v0.1.6
+
+结论：**通过**（附注意事项）。
+
+- **来源：** [ygq-future/cpa-workbuddy](https://github.com/ygq-future/cpa-workbuddy)，正式 release `v0.1.6`；annotated tag `7e7ee8c7…` 解析到 commit `c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca`。
+- **构建：** `go build -trimpath -buildmode=c-shared ./cmd/cpa-workbuddy`，与上游 `cmd/project package` 的参数相同。`cmd/project` 是开发工具，不进入构建。
+- **规模：** 4 个包、32 个文件，全部读完。
+- **依赖：**
+  - CLIProxyAPI SDK `v8.0.69`：模块代理记录的 Origin 为 `f7ae8feeb3710319f524730849fbe32fde1751e4`，与本仓库提交 `b2acd65` 批准的 v8.0.69 是同一个提交。
+  - 其余 24 个可达模块（含 `moego => router-for-me/moego v0.1.2`）的版本都出现在已批准的 CLIProxyAPI go.sum 中。
+  - 全部 25 个模块的 go.sum h1 都与 sum.golang.org 一致。
+- **网络：**
+  - 所有请求经 CPA 的 `host.http.do` 或 `host.http.do_stream` 发出。
+  - URL 只有两个固定站点：`https://copilot.tencent.com`（国内版）和 `https://www.workbuddy.ai`（国际版），后接固定路径（登录、刷新令牌、聊天、计费和签到）。
+  - token 里的 `domain` 字段只用作 `X-Domain` 请求头，不改变请求目标。
+  - 凭据里出现 `api_key`、`base_url`、`endpoint` 等字段时会被拒绝，无法借凭据改写请求目标。
+- **凭据：** 只处理 provider 为 workbuddy 的认证记录。`host.auth.list` 另一处用途只是读文件名，避免新登录时重名。
+- **写入：**
+  - 认证记录经 `host.auth.save` 写入。
+  - 插件配置和用量缓存写在 `data/cpa-workbuddy/`，可用 `CPA_WORKBUDDY_CONFIG_PATH`、`CPA_WORKBUDDY_USAGE_PATH` 覆盖。
+- **管理页面：** 内嵌 `assets/panel.html`，只请求同源的 `/v0/management/plugins/cpa-workbuddy/*`，没有外部资源。导入导出只在管理面板内处理 WorkBuddy 自己的凭据。
+
+**注意事项：**
+1. **自动签到（默认开启）：** 每天 09:00 前后随机 ±3 小时，对已登录的 WorkBuddy 账号签到（国内版）或领每日活跃积分（国际版）。国际版的"活跃点亮"是伪造一条 `chat_request_send` 事件上报给 workbuddy.ai，只带随机 ID 和该账号的 uid。
+2. **服务条款风险：** 插件模拟官方客户端，签到、刷积分和隐藏模型都违反腾讯的服务条款，账号有被封的风险。不会把数据发给第三方。
+
+## 维护
+
+每次"再来"检查上游时，同时检查两个插件的最新正式版：
+1. tag 解析到完整 SHA，与 `.github/workflows/cliproxyapi.yml` 里的 `*_COMMIT` 比对。
+2. 有新版就审增量；依赖变化时核对来源，并检查可达包的差异。
+3. 审查通过后，更新 workflow 里的 tag 与 commit，以及本文件和 `plugins-review-result.json`。

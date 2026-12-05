@@ -4,8 +4,7 @@
 
 两个镜像都从审查过的固定完整提交构建，发布到同一个包 `ghcr.io/naiba/cliproxyapiplus`。管理面板运行时自动下载，无需构建时集成。
 
-- CLIProxyAPI 镜像: `ghcr.io/naiba/cliproxyapiplus:latest`（构建配置在 [`../cliproxyapi/`](../cliproxyapi/)）
-- CLIProxyAPI 插件版: `ghcr.io/naiba/cliproxyapiplus:cgo`（可加载插件，见下文）
+- CLIProxyAPI 镜像: `ghcr.io/naiba/cliproxyapiplus:latest`（构建配置在 [`../cliproxyapi/`](../cliproxyapi/)，内置插件见下文）
 - CPA Usage Keeper 镜像: `ghcr.io/naiba/cliproxyapiplus:keeper`
 - 支持架构: `linux/amd64`, `linux/arm64`
 
@@ -27,6 +26,7 @@ docker run -d \
   -v $(pwd)/config.yaml:/app/config.yaml:ro \
   -v $(pwd)/auths:/root/.cli-proxy-api \
   -v $(pwd)/logs:/app/logs \
+  -v $(pwd)/data:/app/data \
   ghcr.io/naiba/cliproxyapiplus:latest
 ```
 
@@ -43,6 +43,7 @@ services:
       - ./config.yaml:/app/config.yaml:ro
       - ./auths:/root/.cli-proxy-api
       - ./logs:/app/logs
+      - ./data:/app/data   # 内置插件的状态
     restart: unless-stopped
 ```
 
@@ -99,17 +100,37 @@ docker run -d \
 
 **排行榜默认关闭：** 上游默认 `RANKING_ENABLED=true`，本镜像改为 `false`，隐藏排行榜页面并且不访问 `ranking.router-for.ai`。需要时在容器环境变量中显式设置 `RANKING_ENABLED=true`。
 
-## 插件版（`:cgo`）
+## 内置插件
 
-`:latest` 是 `CGO_ENABLED=0` 的静态 Alpine 镜像，不能加载 CLIProxyAPI 插件。`:cgo` 用同一个已审源码以 `CGO_ENABLED=1` 编译，运行在 Debian trixie（glibc）上，与上游官方镜像一致；插件商店的 Linux 产物都链接 glibc，Alpine（musl）加载不了。
+镜像以 `CGO_ENABLED=1` 编译，运行在 Debian trixie（glibc）上，并从**固定 SHA、已静态审查**的源码编译以下插件，放在 `/app/plugins/`（审查记录：[plugins-review.md](../cliproxyapi/plugins-review.md)）：
 
-- 插件是**在进程内运行的第三方代码**，能访问 CLIProxyAPI 的全部凭据；插件商店里的插件不在本仓库审查范围内，安装前自行确认来源。
-- 插件默认关闭，需要在 `config.yaml` 中设置 `plugins.enabled: true`。`plugins.dir` 默认 `plugins`，相对工作目录解析为 `/app/plugins`；想让安装的插件在容器重建后保留，需要挂载该目录，例如 `-v $(pwd)/plugins:/app/plugins`。
-- 其他挂载方式与 `:latest` 相同，可以直接把 compose 中的镜像标签从 `latest` 换成 `cgo`。
+| 插件 ID | 作用 |
+|---|---|
+| `antigravity-priority` | 根据 Antigravity 账号的限额窗口自动排优先级（默认只出计划，不改认证文件） |
+| `cpa-workbuddy` | 接入腾讯 WorkBuddy / CodeBuddy 国内版与国际版账号（默认开启每日自动签到） |
+
+插件默认不加载，需要在 `config.yaml` 中开启：
+
+```yaml
+plugins:
+  enabled: true
+  dir: "plugins"
+  configs:
+    antigravity-priority:
+      enabled: true
+    cpa-workbuddy:
+      enabled: true
+```
+
+- **不要把宿主机目录挂载到 `/app/plugins`**，否则会遮住内置插件。插件状态写在 `/app/data/<插件 ID>/`，需要持久化时挂载 `/app/data`。
+- 插件是在 CLIProxyAPI 进程内运行的代码，能访问全部凭据。只使用镜像内置的插件；通过管理面板从插件商店安装的插件不在审查范围内，而且容器重建后就会消失。
+- 注意事项（详见审查记录）：
+  - antigravity-priority 的 Prompt Guard 会按作者远程仓库的规则改写 system prompt，请保持默认关闭；
+  - cpa-workbuddy 的签到和刷积分有违反腾讯服务条款、导致封号的风险。
 
 ## 自动构建（GitHub Actions）
 
-- **CLIProxyAPI**: `.github/workflows/cliproxyapi.yml` 以固定完整 SHA detached checkout `router-for-me/CLIProxyAPI`，用 `cliproxyapi/Dockerfile` 构建，推送 `latest` 和 `YYYYMMDD-<短 SHA>` 标签；同一 workflow 用 `cliproxyapi/Dockerfile.cgo` 构建插件版，推送 `cgo` 和 `YYYYMMDD-<短 SHA>-cgo` 标签
+- **CLIProxyAPI**: `.github/workflows/cliproxyapi.yml` 以固定完整 SHA detached checkout `router-for-me/CLIProxyAPI`，用 `cliproxyapi/Dockerfile` 构建，按固定 SHA 拉取内置插件源码，用 `cliproxyapi/Dockerfile` 构建，推送 `latest` 和 `YYYYMMDD-<短 SHA>` 标签
 - **Keeper**: `.github/workflows/cliproxyapiplus-keeper.yml` 获取固定 tag，校验其解析到审查过的完整提交后 detached checkout，用 `cliproxyapiplus/Dockerfile.keeper` 构建，推送 `keeper` 标签
 - **触发**: 修改对应 Dockerfile 或 workflow 时自动构建，也支持 `workflow_dispatch`
 - **多架构**: `linux/amd64` + `linux/arm64`
@@ -118,11 +139,9 @@ docker run -d \
 
 - `ghcr.io/naiba/cliproxyapiplus:latest` - CLIProxyAPI 最新审查版本
 - `ghcr.io/naiba/cliproxyapiplus:YYYYMMDD-<短 SHA>` - CLIProxyAPI 对应日期和源码短 SHA 的构建
-- `ghcr.io/naiba/cliproxyapiplus:cgo` - CLIProxyAPI 插件版（CGO + glibc），与 `latest` 同源
-- `ghcr.io/naiba/cliproxyapiplus:YYYYMMDD-<短 SHA>-cgo` - 插件版对应日期和源码短 SHA 的构建
 - `ghcr.io/naiba/cliproxyapiplus:keeper` - CPA Usage Keeper 最新审查版本
 
-原先构建未审查第三方源码的 `ce` 标签已从 GHCR 删除。
+原先构建未审查第三方源码的 `ce` 标签，以及过渡期的 `cgo` 标签，都已从 GHCR 删除。
 
 ## 注意事项
 

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "plugins": [
+    {
+      "id": "antigravity-priority",
+      "repository": "ygq-future/antigravity-priority",
+      "tag": "v1.4.2",
+      "commit": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
+      "ref_type": "commit",
+      "conclusion": "通过",
+      "approved_at": "2026-12-05",
+      "build": "go build -buildmode=c-shared -trimpath -ldflags=\"-s -w\" . (CGO_ENABLED=1, GOTOOLCHAIN=local, golang:1.27-trixie)",
+      "coverage": {
+        "packages": 12,
+        "files": 97,
+        "lines": 27277,
+        "method": "initial full review of all reachable non-test files; sensitive chains traced"
+      },
+      "dependencies": "standard library only",
+      "network": [
+        "daily-cloudcode-pa.googleapis.com via host.http (quota summary, loadCodeAssist, warmup generateContent)",
+        "GET raw.githubusercontent.com/ygq-future/magpie-prompt-guard/main/phrases.json (direct)"
+      ],
+      "notes": [
+        "Prompt Guard default off; when on, system prompts of Antigravity requests are rewritten by rules synced from the author's main branch on each start.",
+        "Initial phrases.json fetch at startup while no rules exist, even with Prompt Guard off; GET only.",
+        "Warmup default off; auto_apply default off; writes only priority/disabled fields of Antigravity auth files when applied."
+      ],
+      "state_dir": "data/antigravity-priority/"
+    },
+    {
+      "id": "cpa-workbuddy",
+      "repository": "ygq-future/cpa-workbuddy",
+      "tag": "v0.1.6",
+      "tag_object": "7e7ee8c72acec11c38c86e857f50e0df432d8701",
+      "commit": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
+      "ref_type": "annotated tag",
+      "conclusion": "通过",
+      "approved_at": "2026-12-05",
+      "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
+      "coverage": {
+        "packages": 4,
+        "files": 32,
+        "method": "initial full review of all reachable non-test files"
+      },
+      "dependencies": "25 reachable modules; CLIProxyAPI v8.0.69 proxy origin f7ae8feeb3710319f524730849fbe32fde1751e4 equals the version approved in b2acd65; other versions all present in approved CLIProxyAPI go.sum; all h1 equal sum.golang.org.",
+      "network": [
+        "https://copilot.tencent.com and https://www.workbuddy.ai with fixed paths, via host.http.do / do_stream"
+      ],
+      "notes": [
+        "Auto check-in default on (09:00 ±3h) for logged-in WorkBuddy accounts; Global daily bonus posts a synthetic chat_request_send event with the account uid.",
+        "Tencent ToS risk (client emulation, check-in, hidden models); no third-party data flow."
+      ],
+      "state_dir": "data/cpa-workbuddy/"
+    }
+  ],
+  "local_build_verification": "Both plugins built locally with Go 1.27.4 CGO c-shared; NEEDED libc.so.6, max GLIBC_2.34, export cliproxy_plugin_init.",
+  "limitations": [
+    "Static malicious-code review only.",
+    "No upstream execution/tests/scanning.",
+    "Not reviewed: plugin store binaries (not used)."
+  ]
+}

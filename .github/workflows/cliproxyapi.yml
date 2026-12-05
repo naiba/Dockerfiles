@@ -6,14 +6,12 @@ on:
       - master
     paths:
       - 'cliproxyapi/Dockerfile'
-      - 'cliproxyapi/Dockerfile.cgo'
       - '.github/workflows/cliproxyapi.yml'
   pull_request:
     branches:
       - master
     paths:
       - 'cliproxyapi/Dockerfile'
-      - 'cliproxyapi/Dockerfile.cgo'
       - '.github/workflows/cliproxyapi.yml'
   workflow_dispatch:
 
@@ -23,6 +21,13 @@ jobs:
     env:
       CLIPROXYAPI_REPOSITORY: https://github.com/router-for-me/CLIProxyAPI.git
       CLIPROXYAPI_COMMIT: 720de54a1f26acd9dc50b08ae7132ba5ba2fbc80
+      # 内置插件：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/plugins-review.md）
+      ANTIGRAVITY_PRIORITY_REPOSITORY: https://github.com/ygq-future/antigravity-priority.git
+      ANTIGRAVITY_PRIORITY_TAG: v1.4.2
+      ANTIGRAVITY_PRIORITY_COMMIT: 185a3ff860c8e4c524eef2cc3026e565a68ff66a
+      CPA_WORKBUDDY_REPOSITORY: https://github.com/ygq-future/cpa-workbuddy.git
+      CPA_WORKBUDDY_TAG: v0.1.6
+      CPA_WORKBUDDY_COMMIT: c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca
     outputs:
       version: ${{ steps.info.outputs.VERSION }}
     steps:
@@ -36,8 +41,26 @@ jobs:
           git fetch --depth=1 origin "${CLIPROXYAPI_COMMIT}"
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "${CLIPROXYAPI_COMMIT}"
-          # 复制 Dockerfile 到构建目录（Dockerfile.cgo 为 glibc 插件版，发布为 :cgo）
-          cp ../cliproxyapi/Dockerfile ../cliproxyapi/Dockerfile.cgo .
+          # 复制 Dockerfile 到构建目录
+          cp ../cliproxyapi/Dockerfile .
+
+      - name: Fetch pinned plugin sources
+        run: |
+          # 先确认正式 tag 仍解析到审查过的完整 SHA，再按 SHA detached checkout
+          fetch_plugin() {
+            local name="$1" repository="$2" tag="$3" commit="$4"
+            local dir="plus-build/central-plugins/${name}"
+            git init "${dir}"
+            git -C "${dir}" remote add origin "${repository}"
+            git -C "${dir}" fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
+            test "$(git -C "${dir}" rev-parse "refs/tags/${tag}^{commit}")" = "${commit}"
+            git -C "${dir}" fetch --depth=1 origin "${commit}"
+            git -C "${dir}" checkout --detach "${commit}"
+            test "$(git -C "${dir}" rev-parse HEAD)" = "${commit}"
+            rm -rf "${dir}/.git"
+          }
+          fetch_plugin antigravity-priority "${ANTIGRAVITY_PRIORITY_REPOSITORY}" "${ANTIGRAVITY_PRIORITY_TAG}" "${ANTIGRAVITY_PRIORITY_COMMIT}"
+          fetch_plugin cpa-workbuddy "${CPA_WORKBUDDY_REPOSITORY}" "${CPA_WORKBUDDY_TAG}" "${CPA_WORKBUDDY_COMMIT}"
 
       - name: Get version info
         id: info
@@ -61,9 +84,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [linux/amd64, linux/arm64]
-        # default: 静态 Alpine 版（:latest）；cgo: 可加载插件的 glibc 版（:cgo）
-        variant: [default, cgo]
         include:
           - platform: linux/amd64
             runner: ubuntu-latest
@@ -71,14 +91,6 @@ jobs:
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
             arch: arm64
-          - variant: default
-            dockerfile: Dockerfile
-            channel_tag: latest
-            version_suffix: ''
-          - variant: cgo
-            dockerfile: Dockerfile.cgo
-            channel_tag: cgo
-            version_suffix: '-cgo'
     steps:
       - name: Download source artifact
         uses: actions/download-artifact@v8
@@ -102,8 +114,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/cliproxyapiplus
           tags: |
-            type=raw,value=${{ matrix.channel_tag }},enable={{is_default_branch}}
-            type=raw,value=${{ needs.prepare.outputs.version }}${{ matrix.version_suffix }}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ needs.prepare.outputs.version }}
           flavor: |
             suffix=-${{ matrix.arch }},onlatest=true
 
@@ -111,7 +123,6 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./plus-build
-          file: ./plus-build/${{ matrix.dockerfile }}
           platforms: ${{ matrix.platform }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
@@ -124,14 +135,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [prepare, build]
     if: github.event_name != 'pull_request'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - channel_tag: latest
-            version_suffix: ''
-          - channel_tag: cgo
-            version_suffix: '-cgo'
     steps:
       - name: Log in to the GHCR
         uses: docker/login-action@v4
@@ -146,8 +149,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/cliproxyapiplus
           tags: |
-            type=raw,value=${{ matrix.channel_tag }},enable={{is_default_branch}}
-            type=raw,value=${{ needs.prepare.outputs.version }}${{ matrix.version_suffix }}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ needs.prepare.outputs.version }}
 
       - name: Create and push multi-arch manifest
         run: |
@@ -161,4 +164,4 @@ jobs:
 
       - name: Inspect image
         run: |
-          docker buildx imagetools inspect ghcr.io/${{ github.repository_owner }}/cliproxyapiplus:${{ matrix.channel_tag }} || true
+          docker buildx imagetools inspect ghcr.io/${{ github.repository_owner }}/cliproxyapiplus:latest || true

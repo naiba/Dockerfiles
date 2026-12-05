@@ -15,13 +15,13 @@
 
 **中央边界变更：** 运行时基础镜像由 `alpine:3.24` 升到当日发布的 `alpine:3.25`（二进制为 `CGO_ENABLED=0` 静态编译；已确认 3.25 的 amd64/arm64 仓库中有 tzdata、ca-certificates、busybox wget）。构建器 `golang:1.27-alpine3.24` 暂不变，官方尚未发布 alpine3.25 版本。审查未执行上游代码、未运行测试或扫描；不部署或重启服务。本地证据：`/root/upstream-release-review/cliproxyapi-v8.1.15/`。
 
-## 插件版（`:cgo`）
+## 构建边界：CGO + glibc，内置插件
 
-新增 `cliproxyapi/Dockerfile.cgo`：同一个已审源码，以 `CGO_ENABLED=1` 编译，构建与运行时为 `golang:1.27-trixie` / `debian:trixie-slim`（glibc），发布为 `:cgo`。插件商店的 Linux 产物都链接 glibc（抽查 2 个，均要求 GLIBC_2.34），Alpine 加载不了。
+2026-12-05 起去掉 Alpine 静态版，`:latest` 由 `cliproxyapi/Dockerfile` 以 `CGO_ENABLED=1` 在 `golang:1.27-trixie` 上构建，运行于 `debian:trixie-slim`（glibc），并内置从源码编译的插件（审查见 [plugins-review.md](plugins-review.md)）。
 
 - **边界变化：** 对比开启与关闭 CGO 时可达的源码，只多出 `internal/pluginhost` 的 5 个文件（去掉 2 个 nocgo 替身），依赖包集合不变。
-- **审查：** 5 个文件全部读完，结论**通过**。内容是：dlopen 加载运营方安装的插件；加载前用子进程重新执行自身做预检；C 回调桥接到已有的主机 API；插件影子副本放在临时目录或 `<plugins>/.shadow`，清理只删自身前缀的文件。没有网络访问、外部命令或隐藏下载。
-- 本地用 Go 1.27.4 以 CGO 构建通过，二进制链接 glibc，最高要求 GLIBC_2.34。插件本身是第三方进程内代码，不在审查范围内，默认关闭。
+- **审查：** 5 个文件全部读完，结论**通过**。内容是：dlopen 加载插件；加载前用子进程重新执行自身做预检；C 回调桥接到已有的主机 API；插件影子副本放在临时目录或 `<plugins>/.shadow`，清理只删自身前缀的文件。没有网络访问、外部命令或隐藏下载。
+- 插件商店的 Linux 产物都链接 glibc（抽查 2 个，均要求 GLIBC_2.34），所以运行时必须用 glibc。
 
 ## 其他上游
 

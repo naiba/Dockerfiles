@@ -1,28 +1,28 @@
 # syntax=docker/dockerfile:1
-# CLIProxyAPIPlus Dockerfile
-# 构建前需准备好已合并 upstream 的源码作为 context
-# （workflow 负责 clone + merge）
+# CLIProxyAPIPlus Dockerfile（唯一构建，发布为 :latest）
+# 构建 context 由 workflow 准备：根目录是固定 SHA 的 CLIProxyAPI 源码，
+# central-plugins/ 下是固定 SHA 的内置插件源码（均已通过静态审查）。
+#
+# 必须 CGO_ENABLED=1：只有 CGO 构建才包含 internal/pluginhost 的 dlopen 加载器。
+# 必须 glibc（Debian）：插件是 Go c-shared 库，链接 libc.so.6，Alpine（musl）加载不了。
+# 宿主与插件用同一个 builder 编译，glibc 版本与运行时 trixie 一致。
 
 # ===========================
-# Stage 1: 编译 CLIProxyAPIPlus
+# Stage 1: 编译 CLIProxyAPIPlus（CGO）
 # ===========================
-FROM golang:1.27-alpine3.24 AS api-builder
+FROM golang:1.27-trixie AS api-builder
 
 WORKDIR /build
 
-# 复制已合并的源码
 COPY . .
 
-# 下载 Go 依赖
 RUN go mod download
 
-# 获取构建信息
 ARG VERSION=dev
 ARG BUILD_DATE
 ARG COMMIT_SHA
 
-# 编译二进制文件
-RUN CGO_ENABLED=0 GOOS=linux go build \
+RUN CGO_ENABLED=1 GOOS=linux go build \
     -ldflags="-s -w \
     -X 'main.Version=${VERSION}-plus' \
     -X 'main.BuildDate=${BUILD_DATE}' \
@@ -30,40 +30,56 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
     -o /build/CLIProxyAPIPlus \
     ./cmd/server/
 
-# 验证构建产物
-RUN ls -la /build/CLIProxyAPIPlus && /build/CLIProxyAPIPlus --help 2>/dev/null || true
+# ===========================
+# Stage 2: 从审查过的源码编译内置插件
+# ===========================
+FROM golang:1.27-trixie AS plugin-builder
+
+ENV CGO_ENABLED=1 GOOS=linux GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+
+# 插件 ID 取自文件名，必须与插件管理页面使用的 /v0/management/plugins/<id> 一致
+COPY central-plugins/antigravity-priority /src/antigravity-priority
+RUN cd /src/antigravity-priority \
+    && go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+       -o /out/antigravity-priority.so .
+
+COPY central-plugins/cpa-workbuddy /src/cpa-workbuddy
+RUN cd /src/cpa-workbuddy \
+    && go mod download \
+    && go build -buildmode=c-shared -trimpath -ldflags="-s -w" \
+       -o /out/cpa-workbuddy.so ./cmd/cpa-workbuddy
 
 # ===========================
-# Stage 2: 最终 Runner 镜像
+# Stage 3: 最终 Runner 镜像（glibc）
 # ===========================
-FROM alpine:3.25 AS runner
+FROM debian:trixie-slim AS runner
 
-# 安装时区数据和必要工具
-RUN apk add --no-cache tzdata ca-certificates
+# wget 供健康检查使用（slim 镜像默认没有）
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tzdata ca-certificates wget \
+    && rm -rf /var/lib/apt/lists/*
 
-# 设置时区
 ENV TZ=Asia/Shanghai
-RUN cp /usr/share/zoneinfo/${TZ} /etc/localtime && \
+RUN ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime && \
     echo "${TZ}" > /etc/timezone
 
-# 创建应用目录
 WORKDIR /app
 
-# 从 builder 复制编译好的二进制文件
 COPY --from=api-builder /build/CLIProxyAPIPlus /app/CLIProxyAPIPlus
-
-# 复制示例配置文件（可选，用户通常会挂载自己的配置）
 COPY --from=api-builder /build/config.example.yaml /app/config.example.yaml
 
-# 创建日志目录
-RUN mkdir -p /app/logs
+# 内置插件放在默认插件目录 /app/plugins（config.yaml 的 plugins.dir 默认 "plugins"，相对工作目录）。
+# 不要把宿主机目录挂载到 /app/plugins，否则会遮住内置插件。
+# 插件默认不加载：需要 plugins.enabled: true，且每个插件在 plugins.configs.<id>.enabled 中单独开启。
+COPY --from=plugin-builder /out/ /app/plugins/
 
-# 暴露服务端口
+# 插件状态写在相对工作目录的 data/<插件 ID>/ 下，需要持久化时挂载 /app/data
+RUN mkdir -p /app/logs /app/data
+
 EXPOSE 8317
 
-# 健康检查
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8317/v1/models || exit 1
+# /v1/models 需要 API Key，会被判为不健康；改为检查根路径返回的服务标识
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -q -T 3 -O - http://127.0.0.1:8317/ | grep -q 'CLI Proxy API' || exit 1
 
-# 运行服务
 ENTRYPOINT ["./CLIProxyAPIPlus"]

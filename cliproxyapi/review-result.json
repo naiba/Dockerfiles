@@ -17,9 +17,13 @@
     "prerelease": false
   },
   "central_boundary": {
-    "builder": "golang:1.27-alpine3.24",
-    "runtime": "alpine:3.24 -> alpine:3.25 (static CGO_ENABLED=0 binary; tzdata, ca-certificates, busybox wget present in 3.25 for amd64/arm64)",
-    "change": "Workflow source SHA and runtime base image."
+    "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
+    "runtime": "debian:trixie-slim (glibc)",
+    "change": "2026-12-05: Alpine CGO_ENABLED=0 build removed; the single :latest image is the former cgo variant with built-in plugins (see plugins-review-result.json).",
+    "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
+    "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过.",
+    "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
+    "local_build_verification": "Local Go 1.27.4 CGO build of 720de54 succeeded; binary NEEDED libc.so.6, max GLIBC_2.34, dlopen probe compiled in."
   },
   "coverage": {
     "changed_paths": 149,
@@ -58,15 +62,5 @@
     "Static malicious-code increment only.",
     "No upstream execution/tests/scanning.",
     "No deployment or service restart."
-  ],
-  "cgo_variant": {
-    "added": "2026-12-05",
-    "image_tag": "cgo / YYYYMMDD-<short sha>-cgo",
-    "dockerfile": "cliproxyapi/Dockerfile.cgo (golang:1.27-trixie builder, debian:trixie-slim runtime, CGO_ENABLED=1); same pinned source as latest",
-    "boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
-    "review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过.",
-    "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.4 CGO build of 720de54 succeeded; binary NEEDED libc.so.6, max GLIBC_2.34, dlopen probe compiled in.",
-    "plugins_note": "Plugins are third-party in-process code outside this review; disabled by default (plugins.enabled: false)."
-  }
+  ]
 }
