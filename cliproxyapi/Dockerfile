@@ -50,7 +50,24 @@ RUN cd /src/cpa-workbuddy \
        -o /out/cpa-workbuddy.so ./cmd/cpa-workbuddy
 
 # ===========================
-# Stage 3: 最终 Runner 镜像（glibc）
+# Stage 3: 从审查过的源码构建管理面板 management.html
+# ===========================
+# CPA 默认每 3 小时从 GitHub 下载最新面板；镜像改为内置固定 SHA 的审查版本，
+# 配合 config.yaml 的 management.disable-auto-update-panel: true 使用。
+FROM oven/bun:1.4-debian AS panel-builder
+
+COPY central-panel/ /src/panel/
+WORKDIR /src/panel
+# --ignore-scripts：不执行任何依赖的安装脚本（只有 sass 的可选依赖 @parcel/watcher 与仅 macOS 的 fsevents 带脚本）
+RUN bun install --frozen-lockfile --ignore-scripts
+ARG PANEL_VERSION=dev
+# vite.config.ts 优先读取 VERSION 环境变量作为面板版本号（构建上下文里没有 .git）
+RUN VERSION="${PANEL_VERSION}" bun run build \
+    && test -s dist/index.html \
+    && cp dist/index.html /management.html
+
+# ===========================
+# Stage 4: 最终 Runner 镜像（glibc）
 # ===========================
 FROM debian:trixie-slim AS runner
 
@@ -73,6 +90,9 @@ COPY --from=api-builder /build/config.example.yaml /app/config.example.yaml
 # 插件默认不加载：需要 plugins.enabled: true，且每个插件在 plugins.configs.<id>.enabled 中单独开启。
 # 只复制 .so（c-shared 构建同时生成的 .h 头文件运行时不需要）
 COPY --from=plugin-builder /out/*.so /app/plugins/
+
+# 管理面板：config 在 /app/config.yaml 时静态目录为 /app/static。文件存在且关闭自动更新时，CPA 不会再下载。
+COPY --from=panel-builder /management.html /app/static/management.html
 
 # 插件状态写在相对工作目录的 data/<插件 ID>/ 下，需要持久化时挂载 /app/data
 RUN mkdir -p /app/logs /app/data

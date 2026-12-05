@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "repository": "router-for-me/Cli-Proxy-API-Management-Center",
+  "tag": "v1.29.5",
+  "commit": "d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d",
+  "ref_type": "commit",
+  "conclusion": "通过",
+  "approved_at": "2026-12-05",
+  "build": "oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build; dist/index.html -> /app/static/management.html",
+  "reproducible": {
+    "local_bun": "1.4.5",
+    "sha256": "d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a",
+    "equals_release_asset_digest": true
+  },
+  "coverage": {
+    "ts_tsx_lines": 77877,
+    "method": "pattern screening of all src; line-read of API client, key storage, every direct network call, plugin iframe/resource URL handling, sponsor presets and usage checks. Not every line read."
+  },
+  "findings": [
+    "Management requests only to the configured CPA base with the management key; key obfuscated in localStorage.",
+    "Third-party quota lookups go through CPA /v0/management/api-call to official provider endpoints.",
+    "No eval/new Function/HTML injection; built HTML has no external script/link.",
+    "Plugin pages are iframed (no sandbox) from plugin-declared paths; only reviewed built-in plugins ship.",
+    "Sponsor presets with affiliate links/ads; requests to sponsors only after the user adds that provider and key."
+  ],
+  "dependencies": {
+    "entries": 279,
+    "registry_integrity_match": 207,
+    "empty_lock_integrity": 72,
+    "empty_integrity_note": "all 72 versions exist on registry; registry integrity recorded",
+    "install_scripts": [
+      "@parcel/watcher 2.5.1 (optional, sass)",
+      "fsevents 2.3.3 (darwin)"
+    ],
+    "install_scripts_executed": false
+  },
+  "deployment_requirement": "management.disable-auto-update-panel: true",
+  "local_evidence_directory": "/root/upstream-release-review/management-center/",
+  "limitations": [
+    "Static review only; dependencies not code-reviewed.",
+    "72 lock entries without integrity rely on npm version immutability."
+  ]
+}

@@ -100,6 +100,15 @@ docker run -d \
 
 **排行榜默认关闭：** 上游默认 `RANKING_ENABLED=true`，本镜像改为 `false`，隐藏排行榜页面并且不访问 `ranking.router-for.ai`。需要时在容器环境变量中显式设置 `RANKING_ENABLED=true`。
 
+## 内置管理面板
+
+CPA 默认每 3 小时从 GitHub 下载最新的管理面板。本镜像改为从固定 SHA、已审查的源码构建面板，放到 `/app/static/management.html`（审查记录：[management-center-review.md](../cliproxyapi/management-center-review.md)）。**必须**在 `config.yaml` 里关闭自动更新，否则 CPA 会用 GitHub 上的新版本覆盖它：
+
+```yaml
+management:
+  disable-auto-update-panel: true
+```
+
 ## 内置插件
 
 镜像以 `CGO_ENABLED=1` 编译，运行在 Debian trixie（glibc）上，并从**固定 SHA、已静态审查**的源码编译以下插件，放在 `/app/plugins/`（审查记录：[plugins-review.md](../cliproxyapi/plugins-review.md)）：

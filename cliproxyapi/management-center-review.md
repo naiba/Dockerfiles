@@ -1,0 +1,44 @@
+# CLIProxyAPI 管理面板静态源码审查
+
+CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库改为在镜像构建时，从固定 SHA 的源码构建面板，放到 `/app/static/management.html`。部署时必须设置 `management.disable-auto-update-panel: true`：面板文件已存在、又关闭了自动更新时，CPA 不会再从网络下载。
+
+## Cli-Proxy-API-Management-Center v1.29.5
+
+结论：**通过**（附说明）。
+
+- **来源：** [router-for-me/Cli-Proxy-API-Management-Center](https://github.com/router-for-me/Cli-Proxy-API-Management-Center)，正式 release `v1.29.5`，tag 直接指向 commit `d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d`。
+- **构建：** `bun install --frozen-lockfile --ignore-scripts`，再 `bun run build`（`tsc && vite build`，用 vite-plugin-singlefile 打成单个 HTML），构建镜像为 `oven/bun:1.4-debian`。
+- **可复现：** 本地用 bun 1.4.5 从该 SHA 构建出的文件，sha256 为 `d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a`，与官方 release 附件 `management.html` 的 digest 逐字节一致。
+
+**审查范围（如实说明）：** `src/` 约 7.8 万行 TS/TSX，**没有逐行通读**。做法是：
+- 全部源码做模式筛查：外部 URL、`fetch`/axios/XHR、`eval`/`Function`、HTML 注入、`iframe`、`postMessage`、WebSocket/`sendBeacon`、存储读写。
+- 逐行读完的敏感链：API 客户端（`services/api/client.ts`）、密钥存储（`stores/useAuthStore.ts`）、所有直接网络调用点、插件页 iframe 与资源地址解析、赞助商服务商模板与额度检查。
+
+**结论要点：**
+- **管理请求：** 只发往用户填写的 CPA 地址，带 `Authorization: Bearer <管理密钥>`。管理密钥经混淆后存在浏览器 localStorage。
+- **第三方额度查询：** Anthropic、OpenAI/ChatGPT、Google、xAI/Grok、Kimi、GitHub Copilot、Devin、Meta 等，全部经 CPA 的 `/v0/management/api-call` 由服务端代发，目标都是各服务商的官方接口。
+- **浏览器直连：** 只有两处。
+  - 系统页从 CPA 自己的 `/v1/models` 拉取模型列表；
+  - 旧版后端探测，请求的也是 CPA 地址。
+- **动态代码：** 没有 eval、`new Function` 或 HTML 注入，构建产物没有外部 script/link。
+- **插件页：** 用 iframe 加载插件声明的页面（不带 sandbox）。本镜像只内置已审查的插件，它们的页面都是同源的 `/v0/management/plugins/<id>/*`。
+- **不会自动写配置：** 写配置都来自用户在界面上的操作。
+- **说明（非恶意）：** 面板内置了赞助商服务商模板，带邀请码的注册链接和广告 logo（apikey.fan、fenno.ai、aicodemirror、七牛、bestproxy 等）。只有用户主动添加该服务商并填写 Key 后，才会向它们发请求。
+
+## 依赖
+
+`bun.lock` 共 279 个条目：
+- 207 个带 sha512，与 npm registry 的 `dist.integrity` 一致；
+- 72 个在 lock 里的 integrity 为空（bun 安装时无法用哈希校验，只能依赖 npm"已发布版本不可覆盖"的规则）。已逐个确认这些版本都在 npm registry 上，并记录了 registry 的 integrity。
+- **安装脚本：** 带安装脚本的只有 `@parcel/watcher`（sass 的可选依赖）和 `fsevents`（仅 macOS）。构建用 `--ignore-scripts`，一律不执行。
+- **局限：** 依赖包本身没有做代码审查。浏览器端运行时依赖只有 13 个直接依赖（react、codemirror、axios、i18next、motion、zustand、yaml、@noble/hashes、react-router 等），都是主流包。
+
+证据目录：`/root/upstream-release-review/management-center/`（依赖核对结果：`deps_v1.29.5.json`、`deps_v1.29.5_empty_integrity_registry.json`）。
+
+## 维护
+
+每次"再来"同时检查面板的最新正式版：
+1. tag 解析到完整 SHA，与 workflow 中的 `MANAGEMENT_CENTER_COMMIT` 比对。
+2. 有新版就审增量；`bun.lock` 变化时用 `bun_lock_registry_check.py` 只核对新增或变化的条目，并确认是否引入新的安装脚本。
+3. 本地构建，与 release 附件的 digest 比对（能复现就记录）。
+4. 审查通过后，更新 workflow 里的 tag 与 commit。

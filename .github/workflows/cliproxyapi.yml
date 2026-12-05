@@ -28,8 +28,13 @@ jobs:
       CPA_WORKBUDDY_REPOSITORY: https://github.com/ygq-future/cpa-workbuddy.git
       CPA_WORKBUDDY_TAG: v0.1.6
       CPA_WORKBUDDY_COMMIT: c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca
+      # 内置管理面板：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/management-center-review.md）
+      MANAGEMENT_CENTER_REPOSITORY: https://github.com/router-for-me/Cli-Proxy-API-Management-Center.git
+      MANAGEMENT_CENTER_TAG: v1.29.5
+      MANAGEMENT_CENTER_COMMIT: d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d
     outputs:
       version: ${{ steps.info.outputs.VERSION }}
+      panel_version: ${{ steps.info.outputs.PANEL_VERSION }}
     steps:
       - uses: actions/checkout@v7
 
@@ -44,12 +49,11 @@ jobs:
           # 复制 Dockerfile 到构建目录
           cp ../cliproxyapi/Dockerfile .
 
-      - name: Fetch pinned plugin sources
+      - name: Fetch pinned plugin and management panel sources
         run: |
           # 先确认正式 tag 仍解析到审查过的完整 SHA，再按 SHA detached checkout
-          fetch_plugin() {
-            local name="$1" repository="$2" tag="$3" commit="$4"
-            local dir="plus-build/central-plugins/${name}"
+          fetch_pinned() {
+            local dir="$1" repository="$2" tag="$3" commit="$4"
             git init "${dir}"
             git -C "${dir}" remote add origin "${repository}"
             git -C "${dir}" fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
@@ -59,8 +63,9 @@ jobs:
             test "$(git -C "${dir}" rev-parse HEAD)" = "${commit}"
             rm -rf "${dir}/.git"
           }
-          fetch_plugin antigravity-priority "${ANTIGRAVITY_PRIORITY_REPOSITORY}" "${ANTIGRAVITY_PRIORITY_TAG}" "${ANTIGRAVITY_PRIORITY_COMMIT}"
-          fetch_plugin cpa-workbuddy "${CPA_WORKBUDDY_REPOSITORY}" "${CPA_WORKBUDDY_TAG}" "${CPA_WORKBUDDY_COMMIT}"
+          fetch_pinned plus-build/central-plugins/antigravity-priority "${ANTIGRAVITY_PRIORITY_REPOSITORY}" "${ANTIGRAVITY_PRIORITY_TAG}" "${ANTIGRAVITY_PRIORITY_COMMIT}"
+          fetch_pinned plus-build/central-plugins/cpa-workbuddy "${CPA_WORKBUDDY_REPOSITORY}" "${CPA_WORKBUDDY_TAG}" "${CPA_WORKBUDDY_COMMIT}"
+          fetch_pinned plus-build/central-panel "${MANAGEMENT_CENTER_REPOSITORY}" "${MANAGEMENT_CENTER_TAG}" "${MANAGEMENT_CENTER_COMMIT}"
 
       - name: Get version info
         id: info
@@ -68,6 +73,7 @@ jobs:
           PLUS_COMMIT=$(git -C plus-build rev-parse --short HEAD)
           VERSION="$(date +%Y%m%d)-${PLUS_COMMIT}"
           echo "VERSION=${VERSION}" >> $GITHUB_OUTPUT
+          echo "PANEL_VERSION=${MANAGEMENT_CENTER_TAG}" >> $GITHUB_OUTPUT
           echo "Version: ${VERSION}"
 
       # 打包合并后的源码（含 Dockerfile）供 build job 使用
@@ -129,6 +135,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VERSION=${{ needs.prepare.outputs.version }}
+            PANEL_VERSION=${{ needs.prepare.outputs.panel_version }}
           provenance: false
 
   merge:
