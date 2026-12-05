@@ -71,7 +71,8 @@ COPY --from=api-builder /build/config.example.yaml /app/config.example.yaml
 # 内置插件放在默认插件目录 /app/plugins（config.yaml 的 plugins.dir 默认 "plugins"，相对工作目录）。
 # 不要把宿主机目录挂载到 /app/plugins，否则会遮住内置插件。
 # 插件默认不加载：需要 plugins.enabled: true，且每个插件在 plugins.configs.<id>.enabled 中单独开启。
-COPY --from=plugin-builder /out/ /app/plugins/
+# 只复制 .so（c-shared 构建同时生成的 .h 头文件运行时不需要）
+COPY --from=plugin-builder /out/*.so /app/plugins/
 
 # 插件状态写在相对工作目录的 data/<插件 ID>/ 下，需要持久化时挂载 /app/data
 RUN mkdir -p /app/logs /app/data
