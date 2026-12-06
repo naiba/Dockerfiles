@@ -1,20 +1,21 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.15",
-  "commit": "720de54a1f26acd9dc50b08ae7132ba5ba2fbc80",
+  "version": "v8.1.17",
+  "commit": "b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.14",
-    "commit": "c5e4a6d61331dc9f5fde088a11f76b75a49db96b",
-    "central_repository_commit": "adb6272f1acb2916e881ce4eb0e19a0d720d1d99",
-    "review_result_sha256": "f062d8dbcce7fc274c3142c33bd21d10bf1f503446130e31cd2cc1d43d50d38e"
+    "version": "v8.1.15",
+    "commit": "720de54a1f26acd9dc50b08ae7132ba5ba2fbc80",
+    "central_repository_commit": "2017217adbe29fc48071d53e33a6731e0f142d15",
+    "review_result_sha256": "59b8f962ed790e5019beb539899cef243c5e5f703bf3ccafe2618ab0e9a7555e"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.15",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.17",
     "ref_type": "commit",
     "draft": false,
-    "prerelease": false
+    "prerelease": false,
+    "skipped_intermediate": "v8.1.16 (covered by the same increment)"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
@@ -26,41 +27,49 @@
     "local_build_verification": "Local Go 1.27.4 CGO build of 720de54 succeeded; binary NEEDED libc.so.6, max GLIBC_2.34, dlopen probe compiled in."
   },
   "coverage": {
-    "changed_paths": 149,
-    "compare_files": 149,
-    "non_test_paths": 85,
-    "test_paths": 64,
-    "production_diff_lines": 8948,
-    "import_only_hunks": 14,
-    "substantive_diff_lines": 8822,
-    "method": "Trees untruncated; change set equals compare; non-test blobs fetched by blob SHA. Substantive diff screened in full (no new or removed URLs); every new HTTP request, file read/write traced."
+    "changed_paths": 270,
+    "compare_files": 270,
+    "non_test_paths": 146,
+    "test_paths": 124,
+    "production_diff_lines": 21301,
+    "import_only_hunks": 29,
+    "substantive_diff_lines": 21017,
+    "method": "Trees untruncated; change set equals compare. Substantive diff screened in full: no new or removed URLs, no new exec/env/file-write/dial/embed/cgo patterns. New and storage-related files (kvstore bolt_store/controller, antigravity_login_store, copilot_auto_store, compaction_plugin, pluginhost/compaction, antigravity_model_probes) checked for file and network operations. cgo-only pluginhost files (loader_unix, shadow*, host_callbacks_unix, support_cgo) unchanged."
   },
   "semantic_findings": [
-    "Model catalog refresh now builds its own HTTP client with optional operator proxy; sources are unchanged (default router-for-me models.json URLs in unchanged model_updater.go, or operator-configured).",
-    "Claude executor request construction refactored to the same configured base URL; Copilot Grok tool/response translation and plugin stream terminal handling are payload logic.",
-    "Management auth-file field update reads the credential file after resolving its symlink; atomic write temp-file naming change.",
-    "Antigravity auth/credits/request ownership, selector, cooldown and stream changes: state logic on existing endpoints.",
-    "No new hosts, exec, env reads or embeds."
+    "Plugin protocol SchemaVersion 11 -> 12 adds compaction takeover methods; ABI version stays 1 and the host keeps per-schema compatibility, so built-in plugins (schema 7 / current) remain loadable.",
+    "Antigravity grounding URL resolution adds caching and skips rewriteUri for AICode hosts; same Google endpoints.",
+    "bbolt KV store opens the configured local path with 0600; antigravity login store reads/writes credential files inside the auth dir.",
+    "Copilot auto-selection continuation state, conductor cooldown/refresh/selection rework, websocket forwarding: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0
   },
   "other_upstreams": [
     {
-      "repository": "Willxup/cpa-usage-keeper",
-      "version": "v2.2.0",
+      "repository": "Willxup/cpa-usage-keeper v2.2.1",
       "conclusion": "无新版"
     },
     {
-      "repository": "nicholas-fedor/watchtower",
-      "version": "v1.24.3",
+      "repository": "nicholas-fedor/watchtower v1.24.3",
+      "conclusion": "无新版"
+    },
+    {
+      "repository": "ygq-future/antigravity-priority v1.4.2",
+      "conclusion": "无新版"
+    },
+    {
+      "repository": "ygq-future/cpa-workbuddy v0.1.6",
+      "conclusion": "无新版"
+    },
+    {
+      "repository": "router-for-me/Cli-Proxy-API-Management-Center v1.29.5",
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.15/",
+  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.17/",
   "limitations": [
-    "Static malicious-code increment only.",
-    "No upstream execution/tests/scanning.",
-    "No deployment or service restart."
+    "Static malicious-code increment only; 21k substantive lines screened, not all line-read.",
+    "No upstream execution/tests/scanning."
   ]
 }
