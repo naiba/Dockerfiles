@@ -31,12 +31,12 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.1.6",
-      "tag_object": "7e7ee8c72acec11c38c86e857f50e0df432d8701",
-      "commit": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
+      "tag": "v0.1.7",
+      "tag_object": "f6c92cedbf2be1af659f2d082c5c973b2ce99ab2",
+      "commit": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
       "ref_type": "annotated tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-05",
+      "approved_at": "2026-12-07",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -51,7 +51,28 @@
         "Auto check-in default on (09:00 ±3h) for logged-in WorkBuddy accounts; Global daily bonus posts a synthetic chat_request_send event with the account uid.",
         "Tencent ToS risk (client emulation, check-in, hidden models); no third-party data flow."
       ],
-      "state_dir": "data/cpa-workbuddy/"
+      "state_dir": "data/cpa-workbuddy/",
+      "history": [
+        {
+          "tag": "v0.1.6",
+          "commit": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
+          "conclusion": "通过",
+          "approved_at": "2026-12-05"
+        }
+      ],
+      "increment": {
+        "base": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
+        "files": 16,
+        "commits": 3,
+        "go_mod_sum_changed": false,
+        "method": "all non-test Go changes line-read; panel.html additions screened (only cooldown display helpers)",
+        "findings": [
+          "Upstream error 6004/14003 classified as model-scoped rate limits with body resetAt (capped at 24h); 14018 credit exhaustion marked credential-scoped.",
+          "New in-memory per-account model cooldown list shown in dashboard/models responses.",
+          "Image capability rule narrowed to specific GLM models.",
+          "No new hosts, file, exec or credential flows."
+        ]
+      }
     }
   ],
   "local_build_verification": "Both plugins built locally with Go 1.27.4 CGO c-shared; NEEDED libc.so.6, max GLIBC_2.34, export cliproxy_plugin_init.",
