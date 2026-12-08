@@ -1,19 +1,18 @@
-# CLIProxyAPI v8.1.17 静态源码审查
+# CLIProxyAPI v8.1.18 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.15 `720de54a1f26acd9dc50b08ae7132ba5ba2fbc80`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/2017217adbe29fc48071d53e33a6731e0f142d15/cliproxyapi/review-result.json)。
-- 候选：[v8.1.17 / b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00](https://github.com/router-for-me/CLIProxyAPI/commit/b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00)，官方非 draft/prerelease release，tag 直接指向该 commit；中间的 v8.1.16 包含在同一增量内。
-- 270 个变更路径，与 compare 一致；146 个非测试文件、21,301 行差异按 blob SHA 校验，去掉 29 个纯 import hunk 后全量筛查：没有新增或移除 URL，没有新增命令执行、环境变量读取、文件写入、网络连接、embed 或 cgo。新增和存储相关的文件逐个核对了文件与网络操作。依赖未变。**说明：** 2.1 万行是筛查，不是逐行通读。
+- 基线：v8.1.17 `b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/5fe0bbe0bf60d7197316e6258e5cee07c9c159fd/cliproxyapi/review-result.json)。
+- 候选：[v8.1.18 / 4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2](https://github.com/router-for-me/CLIProxyAPI/commit/4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2)，官方非 draft/prerelease release，12 个提交。
+- 78 个变更路径（compare 未截断），49 个非测试文件、约 3.2k 行差异全量筛查：没有新增或移除 URL，没有新增命令执行、文件写入、网络连接、embed 或 cgo；新增一个环境变量 `OBJECTSTORE_ALLOW_UNCONDITIONAL`。go.mod/go.sum 未变。cgo 专用的 pluginhost 文件未变。
 
 ## 语义结论
 
-1. **插件协议：** SchemaVersion 11 → 12，新增 compaction 接管方法；ABI 版本仍为 1，宿主按插件声明的 schema 版本做兼容，内置插件可以继续加载。只在 cgo 构建里出现的 pluginhost 文件这次没有改动。
-2. **Antigravity：** grounding 链接解析增加缓存，AICode 主机跳过 rewriteUri；请求的仍是原来的 Google 端点。
-3. **本地存储：** bbolt KV 打开配置的本地路径（权限 0600）；Antigravity 登录存储只在认证目录内读写凭据文件。
-4. **其他：** Copilot 自动选择的续接状态、凭据冷却/刷新/选择重构、WebSocket 转发：状态和载荷逻辑。
+1. **插件协议：** SchemaVersion 与 ABI 均未变；宿主为非 Responses 插件执行器新增 Responses compaction，走已有的执行路径，没有新网络访问。
+2. **对象存储：** 可选的 `OBJECTSTORE_ALLOW_UNCONDITIONAL` 让刷新声明改用 spool/认证目录下的本地日志，默认关闭，本部署不用对象存储。
+3. **其他：** Devin 流在思考签名完整后放行内容（只解析签名 protowire）、Claude sdk-cli cloak 补空 tools、Codex 按凭据关闭生图、转换器/schema/配额分类修复：状态和载荷逻辑。
 
-审查未执行上游代码、未运行测试或扫描。本地证据：`/root/upstream-release-review/cliproxyapi-v8.1.17/`。
+本地用 Go 1.27.4 以 CGO 编译 `./cmd/server` 通过，pluginhost 与 store 测试通过。未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 

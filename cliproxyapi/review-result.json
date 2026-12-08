@@ -1,49 +1,46 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.17",
-  "commit": "b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00",
+  "version": "v8.1.18",
+  "commit": "4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.15",
-    "commit": "720de54a1f26acd9dc50b08ae7132ba5ba2fbc80",
-    "central_repository_commit": "2017217adbe29fc48071d53e33a6731e0f142d15",
-    "review_result_sha256": "59b8f962ed790e5019beb539899cef243c5e5f703bf3ccafe2618ab0e9a7555e"
+    "version": "v8.1.17",
+    "commit": "b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00",
+    "central_repository_commit": "5fe0bbe0bf60d7197316e6258e5cee07c9c159fd",
+    "review_result_sha256": "5ac9646c514b9dc8dca748df721b768bc54cf5962eaf9f2c829fbc2bdbd3c18a"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.17",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.18",
     "ref_type": "commit",
     "draft": false,
-    "prerelease": false,
-    "skipped_intermediate": "v8.1.16 (covered by the same increment)"
+    "prerelease": false
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
     "runtime": "debian:trixie-slim (glibc)",
     "change": "2026-12-05: Alpine CGO_ENABLED=0 build removed; the single :latest image is the former cgo variant with built-in plugins (see plugins-review-result.json).",
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
-    "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过.",
+    "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.4 CGO build of 720de54 succeeded; binary NEEDED libc.so.6, max GLIBC_2.34, dlopen probe compiled in."
+    "local_build_verification": "Local Go 1.27.4 CGO build of 4b6f627 (./cmd/server) succeeded; internal/pluginhost and internal/store tests pass."
   },
   "coverage": {
-    "changed_paths": 270,
-    "compare_files": 270,
-    "non_test_paths": 146,
-    "test_paths": 124,
-    "production_diff_lines": 21301,
-    "import_only_hunks": 29,
-    "substantive_diff_lines": 21017,
-    "method": "Trees untruncated; change set equals compare. Substantive diff screened in full: no new or removed URLs, no new exec/env/file-write/dial/embed/cgo patterns. New and storage-related files (kvstore bolt_store/controller, antigravity_login_store, copilot_auto_store, compaction_plugin, pluginhost/compaction, antigravity_model_probes) checked for file and network operations. cgo-only pluginhost files (loader_unix, shadow*, host_callbacks_unix, support_cgo) unchanged."
+    "changed_paths": 78,
+    "compare_files": 78,
+    "non_test_paths": 49,
+    "test_paths": 29,
+    "production_diff_lines": 3195,
+    "method": "12 commits, compare untruncated (78 < 300). Non-test diff screened in full: no new or removed URLs, no new exec/file-write/dial/embed/cgo patterns; one new env read OBJECTSTORE_ALLOW_UNCONDITIONAL (parsed with strconv.ParseBool). Read in full: cmd/server/main.go, store object_refresh_journal/objectstore, pluginhost adapters_executors_compaction, claude cloaking, devin executor, new websocket goroutine."
   },
   "semantic_findings": [
-    "Plugin protocol SchemaVersion 11 -> 12 adds compaction takeover methods; ABI version stays 1 and the host keeps per-schema compatibility, so built-in plugins (schema 7 / current) remain loadable.",
-    "Antigravity grounding URL resolution adds caching and skips rewriteUri for AICode hosts; same Google endpoints.",
-    "bbolt KV store opens the configured local path with 0600; antigravity login store reads/writes credential files inside the auth dir.",
-    "Copilot auto-selection continuation state, conductor cooldown/refresh/selection rework, websocket forwarding: state and payload logic."
+    "Plugin protocol SchemaVersion/ABI unchanged; pluginhost adds host-side Responses compaction for non-Responses plugin executors, routed through the existing executePreparedWithAttribution path with no new network access.",
+    "Object store: optional OBJECTSTORE_ALLOW_UNCONDITIONAL routes refresh claims to the local FileRefreshJournal under the spool/auth dir (off by default, object store unused in this deployment).",
+    "Devin stream releases queued content once the thought signature is complete (protowire parse of the signature only); Claude sdk-cli cloak emits empty tools array; codex per-credential disable-image-generation; translator, schema and quota classification fixes: state and payload logic."
   ],
   "dependency_review": {
-    "changed_modules": 0
+    "changed_modules": 0,
+    "note": "go.mod/go.sum unchanged"
   },
   "other_upstreams": [
     {
@@ -59,7 +56,7 @@
       "conclusion": "无新版"
     },
     {
-      "repository": "ygq-future/cpa-workbuddy v0.1.6",
+      "repository": "ygq-future/cpa-workbuddy v0.1.7",
       "conclusion": "无新版"
     },
     {
@@ -67,9 +64,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/upstream-release-review/cliproxyapi-v8.1.17/",
+  "local_evidence_directory": "/root/cpa-src (checkout of 4b6f627)",
   "limitations": [
-    "Static malicious-code increment only; 21k substantive lines screened, not all line-read.",
-    "No upstream execution/tests/scanning."
+    "Static malicious-code increment only; 3.2k non-test lines screened, high-risk files read in full.",
+    "Only pluginhost/store tests run locally; no scanning."
   ]
 }
