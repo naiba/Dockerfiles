@@ -31,12 +31,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.1.7",
-      "tag_object": "f6c92cedbf2be1af659f2d082c5c973b2ce99ab2",
-      "commit": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
-      "ref_type": "annotated tag",
+      "tag": "v0.1.8",
+      "commit": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
+      "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-07",
+      "approved_at": "2026-12-08",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -49,7 +48,8 @@
       ],
       "notes": [
         "Auto check-in default on (09:00 ±3h) for logged-in WorkBuddy accounts; Global daily bonus posts a synthetic chat_request_send event with the account uid.",
-        "Tencent ToS risk (client emulation, check-in, hidden models); no third-party data flow."
+        "Tencent ToS risk (client emulation, check-in, hidden models); no third-party data flow.",
+        "v0.1.8: smart_model_aggregation default on — model list strips -free/region suffixes and routing prefers free variants; usage records the real upstream model ID."
       ],
       "state_dir": "data/cpa-workbuddy/",
       "history": [
@@ -58,20 +58,27 @@
           "commit": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
           "conclusion": "通过",
           "approved_at": "2026-12-05"
+        },
+        {
+          "tag": "v0.1.7",
+          "commit": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
+          "conclusion": "通过",
+          "approved_at": "2026-12-07"
         }
       ],
       "increment": {
-        "base": "c879bc0dd1ebd3a1ab6f8abf5aae1238c1c483ca",
-        "files": 16,
-        "commits": 3,
+        "base": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
+        "files": 17,
+        "commits": 9,
         "go_mod_sum_changed": false,
-        "method": "all non-test Go changes line-read; panel.html additions screened (only cooldown display helpers)",
+        "method": "all non-test Go changes line-read; panel.html additions screened (one config toggle); cmd/project is a release tool outside the c-shared build",
         "findings": [
-          "Upstream error 6004/14003 classified as model-scoped rate limits with body resetAt (capped at 24h); 14018 credit exhaustion marked credential-scoped.",
-          "New in-memory per-account model cooldown list shown in dashboard/models responses.",
-          "Image capability rule narrowed to specific GLM models.",
+          "Smart model aggregation and free-first routing over the stored model snapshot (pure ID mapping).",
+          "Model discovery proactively renews near-expiry tokens and retries once after 401, using the existing /v2/plugin/auth/token/refresh endpoint via host callback.",
+          "auto model excluded on the international site too.",
           "No new hosts, file, exec or credential flows."
-        ]
+        ],
+        "local_verification": "Go 1.27.4 c-shared build of ./cmd/cpa-workbuddy OK; internal/plugin and internal/workbuddy tests pass (cmd/project release-packaging tests fail locally on both v0.1.7 and v0.1.8)."
       }
     }
   ],

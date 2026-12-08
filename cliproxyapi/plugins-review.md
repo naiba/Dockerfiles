@@ -25,6 +25,18 @@
 2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
 3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
 
+## cpa-workbuddy v0.1.8（增量）
+
+结论：**通过**。
+- **来源：** 正式 release `v0.1.8`；轻量 tag 解析到 commit `6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3`。
+- **范围：** 相对 v0.1.7 共 17 个文件、9 个提交。go.mod 与 go.sum 没有变化。非测试的 Go 改动全部读完，panel.html 只新增一个配置开关。`cmd/project` 是上游的发布工具，不进插件构建。
+- **改动：**
+  - 新增 `smart_model_aggregation`（默认开）：模型列表去掉 `-free` 和地区后缀，路由时优先免费版本，用量统计记录真实上游模型 ID。
+  - 模型发现在 token 临期时主动续期，遇到 401 时续期后重试一次，仍走原有的 `/v2/plugin/auth/token/refresh`。
+  - 国际站同样排除 `auto` 模型。
+- 没有新的请求目标、文件操作、命令执行或凭据流向。
+- 本地用 Go 1.27.4 以 c-shared 编译 `./cmd/cpa-workbuddy` 通过，internal/plugin 与 internal/workbuddy 测试通过。
+
 ## cpa-workbuddy v0.1.7（增量）
 
 结论：**通过**。
