@@ -4,6 +4,18 @@
 
 审查范围：每个插件第一次审查时，读完 c-shared 主包能到达的全部非测试源码；依赖核对来源，并复用已批准的基线。插件升级时，与 CLIProxyAPI 一样只审"已批准 SHA → 新正式版 SHA"的增量。审查没有执行上游代码、运行测试或扫描。结构化记录见 [`plugins-review-result.json`](plugins-review-result.json)。
 
+## antigravity-priority v1.4.3（增量）
+
+结论：**通过**。
+- **来源：** 正式 release `v1.4.3`，tag 直接指向 commit `2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc`。
+- **范围：** 相对 v1.4.2 共 41 个文件、7 个提交，go.mod/go.sum 没变。`internal/` 下非测试的 Go 改动全部读完，管理页面脚本和标记做了筛查；`cmd/devserver` 不进构建。
+- **改动：**
+  - 模型选择器和排除列表按思考后缀聚合：排除不带后缀的基础模型时，会一并排除它的各个后缀变体。
+  - 校准间隔默认 30 分钟，最小 5 分钟。已存的更小值在运行时按 5 分钟算，但面板保存设置会校验失败，需先调大。
+  - 开启 auto_apply 时，空闲账号不再兜底探测；空闲超过 max(30 分钟, 2×间隔) 后的第一次请求，会异步对该账号做一次额度探测，走原有的 host 回调探测路径。
+  - 接受没有 resetTime 的额度桶。
+- 没有新的请求目标、文件操作、命令执行或凭据流向。本地 c-shared 编译通过，internal 全部测试通过。
+
 ## antigravity-priority v1.4.2
 
 结论：**通过**（附注意事项）。

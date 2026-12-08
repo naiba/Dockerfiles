@@ -23,8 +23,8 @@ jobs:
       CLIPROXYAPI_COMMIT: 4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2
       # 内置插件：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/plugins-review.md）
       ANTIGRAVITY_PRIORITY_REPOSITORY: https://github.com/ygq-future/antigravity-priority.git
-      ANTIGRAVITY_PRIORITY_TAG: v1.4.2
-      ANTIGRAVITY_PRIORITY_COMMIT: 185a3ff860c8e4c524eef2cc3026e565a68ff66a
+      ANTIGRAVITY_PRIORITY_TAG: v1.4.3
+      ANTIGRAVITY_PRIORITY_COMMIT: 2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc
       CPA_WORKBUDDY_REPOSITORY: https://github.com/ygq-future/cpa-workbuddy.git
       CPA_WORKBUDDY_TAG: v0.1.8
       CPA_WORKBUDDY_COMMIT: 6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3

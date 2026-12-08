@@ -4,11 +4,11 @@
     {
       "id": "antigravity-priority",
       "repository": "ygq-future/antigravity-priority",
-      "tag": "v1.4.2",
-      "commit": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
+      "tag": "v1.4.3",
+      "commit": "2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc",
       "ref_type": "commit",
       "conclusion": "通过",
-      "approved_at": "2026-12-05",
+      "approved_at": "2026-12-08",
       "build": "go build -buildmode=c-shared -trimpath -ldflags=\"-s -w\" . (CGO_ENABLED=1, GOTOOLCHAIN=local, golang:1.27-trixie)",
       "coverage": {
         "packages": 12,
@@ -24,9 +24,32 @@
       "notes": [
         "Prompt Guard default off; when on, system prompts of Antigravity requests are rewritten by rules synced from the author's main branch on each start.",
         "Initial phrases.json fetch at startup while no rules exist, even with Prompt Guard off; GET only.",
-        "Warmup default off; auto_apply default off; writes only priority/disabled fields of Antigravity auth files when applied."
+        "Warmup default off; auto_apply default off; writes only priority/disabled fields of Antigravity auth files when applied.",
+        "v1.4.3: default calibration interval 30m, minimum 5m (stored smaller values are clamped at runtime; saving settings fails validation until raised). With auto_apply on, idle accounts are no longer probed; the first request after an idle gap (>=max(30m, 2x interval)) triggers one async single-account quota probe via the existing probe path."
       ],
-      "state_dir": "data/antigravity-priority/"
+      "state_dir": "data/antigravity-priority/",
+      "history": [
+        {
+          "tag": "v1.4.2",
+          "commit": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
+          "conclusion": "通过",
+          "approved_at": "2026-12-05"
+        }
+      ],
+      "increment": {
+        "base": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
+        "files": 41,
+        "commits": 7,
+        "go_mod_sum_changed": false,
+        "method": "all non-test Go changes in internal/ read; management page script/markup changes screened; cmd/devserver is a dev tool outside the c-shared build",
+        "findings": [
+          "Thinking-suffix aggregation in model selectors and exclusion matching (base entry excludes all suffix variants).",
+          "Idle-resume probe reuses ListAuthFiles + existing quota probe through host callbacks; usage watermarks keep concurrent local usage estimates.",
+          "Quota buckets without resetTime accepted.",
+          "No new hosts, URLs, file, exec or credential flows."
+        ],
+        "local_verification": "Go 1.27.4 c-shared build OK; all internal/... tests pass."
+      }
     },
     {
       "id": "cpa-workbuddy",
