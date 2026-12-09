@@ -1,7 +1,7 @@
 # Proposed central build only; not executed during the static review.
 # The build runner is native linux/amd64. No upstream workflow or installer is used.
 ARG SOURCE_DATE_EPOCH=0
-FROM --platform=linux/amd64 docker.io/library/golang@sha256:ea30e25680a5470bac02b08bb0e0a735fb75bd0ab7d431b9b95ee0abef362586 AS compiler
+FROM --platform=linux/amd64 docker.io/library/golang@sha256:8880bf9b77fb0f31eaf36b526f5a11eeaa808318e3d54468af6ec8771f2229fb AS compiler
 
 ARG TARGETARCH
 ENV GOTOOLCHAIN=local \
@@ -33,13 +33,13 @@ RUN case "${TARGETARCH}" in amd64|arm64) ;; *) exit 1 ;; esac && \
       -trimpath \
       -buildvcs=false \
       -tags=timetzdata \
-      -ldflags="-s -w -buildid= -X github.com/nicholas-fedor/watchtower/internal/meta.Version=v1.24.3" \
+      -ldflags="-s -w -buildid= -X github.com/nicholas-fedor/watchtower/internal/meta.Version=v1.25.0" \
       -o /output/watchtower .
 
 FROM scratch
 LABEL org.opencontainers.image.source="https://github.com/nicholas-fedor/watchtower" \
-      org.opencontainers.image.revision="eefdc7a89a54d678e81ba472e92fd0796dfd3230" \
-      org.opencontainers.image.version="v1.24.3"
+      org.opencontainers.image.revision="5dedd4170f98e98ca0a0ecd08af9a721aa83a4e3" \
+      org.opencontainers.image.version="v1.25.0"
 COPY --from=compiler /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=compiler /output/watchtower /watchtower
 ENV TZ=UTC

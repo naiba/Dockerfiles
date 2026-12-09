@@ -1,151 +1,495 @@
 {
   "schema_version": 1,
   "repository": "nicholas-fedor/watchtower",
-  "baseline_commit": "c1b68f690828b7cb0270d74a51db4eefd483d3c9",
-  "baseline_version": "v1.24.2",
-  "candidate_commit": "eefdc7a89a54d678e81ba472e92fd0796dfd3230",
-  "candidate_version": "v1.24.3",
-  "candidate_tag_object": "9a6091d4b030544beb593fecb6254d2b5408d82f",
+  "baseline_commit": "eefdc7a89a54d678e81ba472e92fd0796dfd3230",
+  "baseline_version": "v1.24.3",
+  "candidate_commit": "5dedd4170f98e98ca0a0ecd08af9a721aa83a4e3",
+  "candidate_version": "v1.25.0",
+  "candidate_tag_object": "a483c5f3d16a2bdfd3f4432f0a51baa76aa0b7b3",
   "conclusion": "通过",
   "scope": "已批准中央源码白名单、固定 Go builder 与 scratch 运行边界内的静态恶意行为增量审查",
   "whole_upstream_release_approved": false,
   "previous_approved_increment": {
-    "central_commit": "bd9912f7ce26eeebb4e51053f99776e9a3eb3421",
+    "central_commit": "3e9ffc46dbfca9fbd67aed1bb6ed44d3c78972d8",
     "path": "watchtower/incremental-review-evidence.json",
-    "sha256": "623beb55bab896a383563bf1b88123b1eda136b8b534adbca2417dbe70b66b79"
+    "sha256": "f49d7910d66f72528796be72af15ca7f9feb73438d5eb6b42922c77f1714c02f"
   },
   "identity": {
-    "release": "https://github.com/nicholas-fedor/watchtower/releases/tag/v1.24.3",
+    "release": "https://github.com/nicholas-fedor/watchtower/releases/tag/v1.25.0",
     "draft": false,
     "prerelease": false,
-    "tag_object_dereferenced": "commit eefdc7a89a54d678e81ba472e92fd0796dfd3230"
+    "tag_type": "tag"
   },
   "coverage": {
-    "tree_changed_paths": 40,
-    "compare_files": 40,
-    "build_reachable_substantive_diff_lines": 1145,
-    "method": "Trees untruncated; change set equals compare; blobs verified by SHA; static reachability from main (98 packages under cmd/ and internal/); reachable substantive diff screened in full and recreate/cleanup/restart hunks read."
+    "commits": 173,
+    "tree_changed_paths": 170,
+    "build_reachable_changed_files": 43,
+    "build_reachable_diff_lines": 6057,
+    "method": "go list -deps from main (linux amd64/arm64, CGO=0, timetzdata): 98 in-module packages under cmd/ and internal/, all reachable files inside the COPY whitelist. Reachable diff screened in full for URLs, exec/syscall, env, file writes, dial, embed, linkname, Docker HostConfig/mount/privilege fields; ephemeral orchestrator, kept-volume removal, compose env export, orchestrator settings env, restart/replacement Docker API call set read."
   },
   "in_module_findings": [
-    "IsWatchtowerInstance excludes ephemeral self-update orchestrator containers from cleanup/scope matching; restart group, sorter and progress state changes; removal of a 1s startup sleep.",
-    "No new URLs, exec, env, file writes, Docker privilege or mount changes."
+    "Self-update orchestrator: binds/mounts now limited to the mount providing the configured Docker socket and the ca/cert/key.pem files under DOCKER_CERT_PATH, taken from the source (Watchtower) container; it copies the source NetworkMode, networks (connect only), DNS, ExtraHosts, SecurityOpt, UsernsMode and LogConfig. No Privileged/CapAdd/new host paths.",
+    "Orchestrator env adds only non-secret settings (remove-volumes, cpu-copy-mode, disable-memory-swappiness, log-level/format, no-color) plus the Docker connection variables; notification URLs and credentials are not passed.",
+    "New VolumeRemove (non-force) only with --remove-volumes, only for anonymous volumes recorded in Watchtower's own kept-volumes label and mounted on the removed container.",
+    "New restart/replacement.go uses existing client operations (create/start/stop/rename/remove/copy files); notification-report-skip-unchanged flag; compose apply forces pull_policy build for rebuilt services.",
+    "No new URLs, exec, file writes or network destinations."
   ],
   "dependency_review": {
-    "go_directive": "1.27.4 unchanged (builder unchanged)",
-    "changed_requires": 8,
-    "changed_and_build_reachable": 6,
-    "provenance": "Every changed build-reachable module: old/new zips from proxy.golang.org, h1 matched go.sum and sum.golang.org; reachable-package diffs screened with no sensitive additions.",
+    "go_directive": "1.27.4 -> 1.27.5 (builder updated)",
+    "changed_and_build_reachable": 39,
+    "new_reachable_modules": [
+      "go.opentelemetry.io/proto/slim/otlp v1.11.1"
+    ],
+    "removed_reachable_modules": [
+      "github.com/cenkalti/backoff/v5"
+    ],
+    "provenance": "go mod verify: all modules verified against go.sum (downloaded through proxy.golang.org with sum.golang.org). Reachable-package non-test diffs computed old vs new for every changed module.",
+    "notes": [
+      "go-brrr moved to pseudo-version 7f3bd1ff320b (proxy Origin hash equals GitHub commit, identical to default branch, 19 commits after v1.3.1): hits are unsafe pointer reads in the brotli decoder hot path, no I/O.",
+      "otel adds OTEL_GO_X_* feature-flag env reads; gofiber/schema unsafe reflection helper; shoutrrr 4.9k lines without new URLs, targets remain operator notification URLs."
+    ],
     "modules": [
       {
-        "module": "github.com/docker/compose/v5",
-        "old": [
-          "v5.8.0"
-        ],
-        "new": "v5.8.1",
-        "old_h1": "h1:UA+EN1bHwms7LQHftNyQp0cNN+Jj1z0FBx0IyCSAHms=",
-        "new_h1": "h1:b6Y695MqWVstDjC3QWbKq2N8Gd3Au8rt5+qMao00xD8=",
-        "sumdb_verified": true,
-        "reachable_packages": 35,
-        "changed_files": 55,
-        "diff_lines": 1959,
-        "diff": "github.com_docker_compose_v5.diff"
+        "module": "github.com/containerd/containerd/v2",
+        "old": "v2.4.2",
+        "new": "v2.4.3",
+        "old_h1": "h1:p6Qg+xbEz8lvwdhHDx0U469xENvp4LgGBx+E7djXkGw=",
+        "new_h1": "h1:5JQkoBtUy2fZ0STEQaGAh7OkdlbyF6YqXK+Mf9bpUNg=",
+        "go_mod_verify": true,
+        "reachable_packages": 26,
+        "reachable_diff_lines": 42,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/docker/secrets-engine/client",
+        "old": "v1.0.0",
+        "new": "v1.1.0",
+        "old_h1": "h1:/zMCWoch4OOoMQoCo257H6siYUuUcQiTZBcX081uQm0=",
+        "new_h1": "h1:UXw/Wd6rtZxPT5hi7PxEHBs3zGXU5P3DbpbG8GrN9ng=",
+        "go_mod_verify": true,
+        "reachable_packages": 13,
+        "reachable_diff_lines": 25,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-git/go-git/v5",
+        "old": "v5.19.3",
+        "new": "v5.19.4",
+        "old_h1": "h1:qHttbZ+Am7wEjdTpR1XMQ4rl42FK9SIXzZ4o9x7s6M4=",
+        "new_h1": "h1:JKBN9nr1ClWVr7fB3aCURndLFpu9T1OLZkcA4p3EIfk=",
+        "go_mod_verify": true,
+        "reachable_packages": 47,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/jsonpointer",
+        "old": "v1.0.3",
+        "new": "v1.0.4",
+        "old_h1": "h1:iEtrz/inxw+0za5lr10whyxplQdwJruNoQAFA6Sogso=",
+        "new_h1": "h1:XfTtX9CznCftQuToyOA2eYhwNeeknA6ncWZt27U/rWg=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 44,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/spec",
+        "old": "v1.0.1",
+        "new": "v1.0.2",
+        "old_h1": "h1:lj2vdGpNDcVgwRc6qXdw6qt/KQpCtSa9tnUH6vpDPDk=",
+        "new_h1": "h1:he/1tHjyi+fpihu27rCIOhX6JXIk6stR0635RZfshTE=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/conv",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:8c9shoB8l0QRSR6ymq1llHdBWDqpIgJfjTGHx3Vuhm0=",
+        "new_h1": "h1:/vaxRbi6PfPJ7g6HqvmdJ0IPyKkANeo+HtkJh/QDdrQ=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/jsonutils",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:uZNSD2/rJDYAfvsLYkykTzXuyxM3QpDKV9jhRHrMu6k=",
+        "new_h1": "h1:9vZ8Qvxw61RBnV4k5BAUpRhA4dDXabIGscG3DWOkEgM=",
+        "go_mod_verify": true,
+        "reachable_packages": 4,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/loading",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:QU1ry24e6r6Shoxe380Nx0X5iKkpRO+hJffsyJ2dVlY=",
+        "new_h1": "h1:vQR/DlDXYSTacBh7sDLX8GGKLa34K9XP0ZnIf4znzqg=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/pools",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:PlGoDRF8WtSyXkedZZkpW3f9wDhFf3u8KtaBcmgmh8c=",
+        "new_h1": "h1:EPno+8co2WEVgXxplC1DDLVHKZ5KJIWBVTz2wf7psgc=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/stringutils",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:lcnBxwAaysT3bMUVBfn9V/PkfVqkurpqufKU6rTUMGk=",
+        "new_h1": "h1:M3ZYfZ4TjQtWtEqPq6uw1g2N74hb/EnD5SK6Uj1264U=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/typeutils",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:O7aVvkTs3pXwikgtrPLenigEMdQFgONKRooQA9pgf2I=",
+        "new_h1": "h1:iNE6NAhIIq0uoTVVrKJO9omcHIiF93Evkwr5PcLN2mk=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/go-openapi/swag/yamlutils",
+        "old": "v0.29.2",
+        "new": "v0.29.3",
+        "old_h1": "h1:IFKFFeDnuIwzfsuWRQU+rI8iL3g4XyAYjV/RlnlxPLM=",
+        "new_h1": "h1:9BhUEKQ87xMfDo6T9HPIdWW9oa4A6S/SSkvqsz2FwMw=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
       },
       {
         "module": "github.com/gofiber/contrib/v3/swaggo",
-        "old": [
-          "v1.0.18"
-        ],
-        "new": "v1.0.19",
-        "old_h1": "h1:1LiLyq/5TQS9Sqf7afdFHUFojYkqnSmz4y1pkC7c0Fg=",
-        "new_h1": "h1:m3a0KnPlDTMmfbPv83uWvTF9EGitG0E3imlAgK6qFOM=",
-        "sumdb_verified": true,
+        "old": "v1.0.19",
+        "new": "v1.0.20",
+        "old_h1": "h1:m3a0KnPlDTMmfbPv83uWvTF9EGitG0E3imlAgK6qFOM=",
+        "new_h1": "h1:DxJ07GhHFUKygMA7rE6rU0PMuGrOkDxuMt6NCqoE08s=",
+        "go_mod_verify": true,
         "reachable_packages": 1,
-        "changed_files": 1,
-        "diff_lines": 34,
-        "diff": "github.com_gofiber_contrib_v3_swaggo.diff"
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
       },
       {
         "module": "github.com/gofiber/contrib/v3/zerolog",
-        "old": [
-          "v1.1.12"
-        ],
-        "new": "v1.1.13",
-        "old_h1": "h1:IRgEJA19hsggIPqjvUQJ5YgMOZ0Bd6UYQE4x+BXG84I=",
-        "new_h1": "h1:XEVl9ZOlOpGaKgtz4qbMuaGj/KdPHn8lAqz9O8odRk4=",
-        "sumdb_verified": true,
+        "old": "v1.1.13",
+        "new": "v1.1.14",
+        "old_h1": "h1:XEVl9ZOlOpGaKgtz4qbMuaGj/KdPHn8lAqz9O8odRk4=",
+        "new_h1": "h1:SG9AjCkbzJBCpJ7TQGNEp2tpye3X+970ytdyucXPbGo=",
+        "go_mod_verify": true,
         "reachable_packages": 1,
-        "changed_files": 2,
-        "diff_lines": 122,
-        "diff": "github.com_gofiber_contrib_v3_zerolog.diff"
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
       },
       {
-        "module": "github.com/moby/extensions",
-        "old": [
-          "v0.0.0-20261120190433-fb779cf107cd"
-        ],
-        "new": "v0.0.0-20261126202744-bf2f48d23d9f",
-        "old_h1": "h1:voCyJ2uEbRhz9AAoyaRaqiJJA4CsUioM/H3N6NiZuTc=",
-        "new_h1": "h1:4Nqa9YOtfKyFhor9qSGjHY0CgvztoyKp3gDOYEH+Iv0=",
-        "sumdb_verified": true,
+        "module": "github.com/gofiber/schema",
+        "old": "v1.10.2",
+        "new": "v1.11.1",
+        "old_h1": "h1:mjqtglIvi/+NK3gJTra6wKOaBLZYx+tdNu7xtaCVPOg=",
+        "new_h1": "h1:yVcBkGBbOkbDEgBBRQNEWop0uIldWM9hkfwxqHju9sA=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 747,
+        "sensitive_screen_hits": 4
+      },
+      {
+        "module": "github.com/gofiber/utils/v2",
+        "old": "v2.6.5",
+        "new": "v2.6.6",
+        "old_h1": "h1:rU+8ao6LKi3fKOA3sEjfLv1T+2C2IwomeVmEKaqkr4A=",
+        "new_h1": "h1:sQh7xRZSzcq6WG/l311J4GTbeJy0AcSf+9MEo8t6350=",
+        "go_mod_verify": true,
+        "reachable_packages": 7,
+        "reachable_diff_lines": 1811,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/golang-jwt/jwt/v5",
+        "old": "v5.3.1",
+        "new": "v5.4.0",
+        "old_h1": "h1:kYf81DTWFe7t+1VvL7eS+jKFVWaUnK9cB1qbwn63YCY=",
+        "new_h1": "h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 31,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/molecule-man/go-brrr",
+        "old": "v1.3.1",
+        "new": "v1.3.2-0.20261101111244-7f3bd1ff320b",
+        "old_h1": "h1:EwaJUzRIlp/dFmIpzq4J17CA5Zi5OHo2vOGmu09hF1w=",
+        "new_h1": "h1:nmBjbiedGGlb7TMOlvbY3dQgPc0Zal4sN2stR3PgrSc=",
+        "go_mod_verify": true,
+        "reachable_packages": 3,
+        "reachable_diff_lines": 947,
+        "sensitive_screen_hits": 75
+      },
+      {
+        "module": "github.com/nicholas-fedor/shoutrrr",
+        "old": "v0.25.1",
+        "new": "v0.26.0",
+        "old_h1": "h1:KoWk009bm2YneyPpowW3L8vXtWGR7e6SxhvoaDChTwY=",
+        "new_h1": "h1:rovQIwnMxDnGP+p72qjh4nxGUMUW1EFuouOnbn4Wvm0=",
+        "go_mod_verify": true,
+        "reachable_packages": 50,
+        "reachable_diff_lines": 4904,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "github.com/pjbgf/sha1cd",
+        "old": "v0.7.0",
+        "new": "v0.8.0",
+        "old_h1": "h1:ZRNPKHj+gfkLBf0KJv/p1Hmz+7bqCT5o311YX0nq+DA=",
+        "new_h1": "h1:DaMqV3j5helL3+K5evP+0WuAc/FFrzZJhOkSKjFrkBU=",
+        "go_mod_verify": true,
         "reachable_packages": 4,
-        "changed_files": 2,
-        "diff_lines": 132,
-        "diff": "github.com_moby_extensions.diff"
+        "reachable_diff_lines": 1424,
+        "sensitive_screen_hits": 0
       },
       {
         "module": "github.com/valyala/fasthttp",
-        "old": [
-          "v1.80.0"
-        ],
-        "new": "v1.81.0",
-        "old_h1": "h1:10pVr/QLFGbSX8ikDS0i+wOi2AGY2Sy0TACVpoiG+7U=",
-        "new_h1": "h1:/mTcnzriVgu17nQU2yKQp0Z53EQcmP6mmH4DNuUC0Eo=",
-        "sumdb_verified": true,
+        "old": "v1.81.0",
+        "new": "v1.82.0",
+        "old_h1": "h1:/mTcnzriVgu17nQU2yKQp0Z53EQcmP6mmH4DNuUC0Eo=",
+        "new_h1": "h1:IdQvlpDLiVMIqMmXOgEMRm+1x+JAhQB7/fknYDNOxsw=",
+        "go_mod_verify": true,
         "reachable_packages": 7,
-        "changed_files": 4,
-        "diff_lines": 258,
-        "diff": "github.com_valyala_fasthttp.diff"
+        "reachable_diff_lines": 1487,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+        "old": "v0.72.0",
+        "new": "v0.73.0",
+        "old_h1": "h1:Tq+E65HaNbZTeqcLw6QUhsV+/EIWdkfUH2CQzcrlE5M=",
+        "new_h1": "h1:yOOHL7WQmT5n4xrQBB6s+yafbin3MzgcbKf3/CH1ZFY=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 291,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/contrib/instrumentation/net/http/httptrace/otelhttptrace",
+        "old": "v0.72.0",
+        "new": "v0.73.0",
+        "old_h1": "h1:jva1c3z2ZFEQ5sTvnLG2tBALNehO+QvdXKQii6eKRoo=",
+        "new_h1": "h1:+5pmqVWbYEQLTB9Zmam3z6Gcdsf0ZoDZ0m7DpQVIPf8=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 472,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+        "old": "v0.72.0",
+        "new": "v0.73.0",
+        "old_h1": "h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=",
+        "new_h1": "h1:WE8m2HQ/GJ4YrD6Czhz2SD8mk+pw3MDW6auqxuWZKb0=",
+        "go_mod_verify": true,
+        "reachable_packages": 4,
+        "reachable_diff_lines": 759,
+        "sensitive_screen_hits": 1
+      },
+      {
+        "module": "go.opentelemetry.io/otel",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=",
+        "new_h1": "h1:+B+p9J2Mt8jNFzbQddQzBt5dcwIzjYZVeRE1pPaTI6Y=",
+        "go_mod_verify": true,
+        "reachable_packages": 19,
+        "reachable_diff_lines": 9159,
+        "sensitive_screen_hits": 1
+      },
+      {
+        "module": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:LaLVGJtIzHcvHjVs2OftmKcc+M9mdOqS8vZ1fBD1Yes=",
+        "new_h1": "h1:CKd9RVqqmcLGld85lD3Din44N924BVhSqfChCRhT0N0=",
+        "go_mod_verify": true,
+        "reachable_packages": 10,
+        "reachable_diff_lines": 408,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:7kszRN4Ze5GeAkUnBjBSUIunVBMA+mZIG04auueqguM=",
+        "new_h1": "h1:00w9xOQRiXJHmWbFf1Dzff0PrEln/xzKllXGQszKkkU=",
+        "go_mod_verify": true,
+        "reachable_packages": 9,
+        "reachable_diff_lines": 406,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/exporters/otlp/otlptrace",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:julhjPeUH/q/7hinbSdDdqt5h7Zw9YWmRlWRhI0jd54=",
+        "new_h1": "h1:CuXLX0J8TrokZ6C1XmBYlJgQzVl2GTtMcY5jE23t/hg=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 59,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:UFpxOpYPmMNUtOWhdb+nC1WELIgVf8z9higURrbzYU4=",
+        "new_h1": "h1:/OfvskqWS/gpFk8Uoj9uY1eUS3Ib39LR7CXOxp1RS5E=",
+        "go_mod_verify": true,
+        "reachable_packages": 9,
+        "reachable_diff_lines": 294,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:aXZXsZ012wOgVkqaiQv+Z/d8V0xKjmg70F6m4CE94lc=",
+        "new_h1": "h1:VU+LgQ5ZCS4JUr8xFjkSDRHVGgtbP8uKDG1XiQvwFFg=",
+        "go_mod_verify": true,
+        "reachable_packages": 9,
+        "reachable_diff_lines": 388,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/log",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:cOTS1CcLbSQeZKanGJ+0JpF/+t4PELi3O3bbl2lqCcI=",
+        "new_h1": "h1:End7kfHjTOT7m2aQxasIeXyk03VkGja8OLy/z11DzOw=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/metric",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=",
+        "new_h1": "h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU+tCXiA=",
+        "go_mod_verify": true,
+        "reachable_packages": 3,
+        "reachable_diff_lines": 39,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/sdk",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=",
+        "new_h1": "h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=",
+        "go_mod_verify": true,
+        "reachable_packages": 9,
+        "reachable_diff_lines": 417,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "go.opentelemetry.io/otel/sdk/metric",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:lfISg2j93VT6yqdk9OfUaZmw/GfcZqCCV3jdXtsPnKw=",
+        "new_h1": "h1:zu7cDV8E+M/ZMSHuG4xXp+mJerzJZ9Gvd9PVqzPPa4s=",
+        "go_mod_verify": true,
+        "reachable_packages": 9,
+        "reachable_diff_lines": 4433,
+        "sensitive_screen_hits": 1
+      },
+      {
+        "module": "go.opentelemetry.io/otel/trace",
+        "old": "v1.47.0",
+        "new": "v1.48.0",
+        "old_h1": "h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=",
+        "new_h1": "h1:iHfNaHEbGEuR+KbEI9A53POz65oqZN4Et+QcRma2iGk=",
+        "go_mod_verify": true,
+        "reachable_packages": 4,
+        "reachable_diff_lines": 27,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "golang.org/x/crypto",
+        "old": "v0.59.0",
+        "new": "v0.60.0",
+        "old_h1": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
+        "new_h1": "h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I=",
+        "go_mod_verify": true,
+        "reachable_packages": 20,
+        "reachable_diff_lines": 680,
+        "sensitive_screen_hits": 1
       },
       {
         "module": "golang.org/x/tools",
-        "old": [
-          "v0.53.0"
-        ],
-        "new": "v0.53.1-0.20261126161324-9b1bd87ef490",
-        "old_h1": "h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=",
-        "new_h1": "h1:jMAfiKuKkjb76e+fWcp/g6N9v8qK4dyzRSZVVkt+8Fg=",
-        "sumdb_verified": true,
+        "old": "v0.53.1-0.20261126161324-9b1bd87ef490",
+        "new": "v0.53.1-0.20261208165821-418a2c6ac969",
+        "old_h1": "h1:jMAfiKuKkjb76e+fWcp/g6N9v8qK4dyzRSZVVkt+8Fg=",
+        "new_h1": "h1:WfeUEmv70+lO1EzMVQtuT/mxhcvjdNMyssVE5BGR9ps=",
+        "go_mod_verify": true,
         "reachable_packages": 14,
-        "changed_files": 2,
-        "diff_lines": 92,
-        "diff": "golang.org_x_tools.diff"
+        "reachable_diff_lines": 11,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "google.golang.org/genproto/googleapis/api",
+        "old": "v0.0.0-20261123191846-1e707ab9fbc2",
+        "new": "v0.0.0-20261208174415-ec42e8b014cb",
+        "old_h1": "h1:TVEW5ciB4lPlyo3RBDd2JTlUY0vAzMkPlU/qAzC+rqU=",
+        "new_h1": "h1:t4cN4hekAKsWvBmX0dT+RSWUZ8WZ3/GpyK2zgNWGRko=",
+        "go_mod_verify": true,
+        "reachable_packages": 1,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
+      },
+      {
+        "module": "google.golang.org/genproto/googleapis/rpc",
+        "old": "v0.0.0-20261123191846-1e707ab9fbc2",
+        "new": "v0.0.0-20261208174415-ec42e8b014cb",
+        "old_h1": "h1:FCWn4wv5of/ooWpbWDIeOXqI3+h2MGnV7SvvcJ8f+bQ=",
+        "new_h1": "h1:Pv75o/IxG1jCEKnH/tjhqX6zHQaPnAnhiYqDpHPdrcA=",
+        "go_mod_verify": true,
+        "reachable_packages": 2,
+        "reachable_diff_lines": 0,
+        "sensitive_screen_hits": 0
       }
     ]
   },
-  "central_boundary": {
-    "copy_whitelist": [
-      "go.mod",
-      "go.sum",
-      "main.go",
-      "cmd/",
-      "internal/"
-    ],
-    "compiler_platform_digest": "sha256:ea30e25680a5470bac02b08bb0e0a735fb75bd0ab7d431b9b95ee0abef362586",
-    "change": "Only version, revision label and source pin."
+  "builder": {
+    "image": "golang:1.27.5-alpine3.25",
+    "index": "sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d",
+    "linux_amd64_manifest": "sha256:8880bf9b77fb0f31eaf36b526f5a11eeaa808318e3d54468af6ec8771f2229fb",
+    "config": "sha256:6285793fca595f10821ba3ecc057f1dd3c15f9cd1fc57e751018fa18c11a86df",
+    "GOLANG_VERSION": "1.27.5"
   },
-  "retained_unverified_boundaries": [
-    "Compiler/OS layers trusted by official fixed digest.",
-    "Operator hooks, Docker daemon, credential helpers, Git/Compose projects and notification endpoints remain external trust boundaries."
-  ],
-  "evidence_root": "/root/upstream-release-review/watchtower-v1.24.3/",
-  "evidence_sha256": {
-    "manifest.json": "ddc0269f753b319a30fbd32c2bd7c84cac3a7fcff04ae16ba7b2f76c941cb215",
-    "production.diff": "3fc54857528da7d43669d5f8e542bf98b5af8f400e4dd2078726ad381145a7f2",
-    "reachable.json": "c09460a6c728a4bc0eab62d21c63d5146cce8bf1ca19ae2e40659ce3e6e883c7",
-    "reachable_substantive.diff": "07f3621e5f89a8b648f9b3d281f1cfc9c8f0f43a099b051fa1bfb5ff8e66e4e2",
-    "head_reachability.json": "566d8c2db82a5037b9a7a092244020b393f32f5d40f89c17871363f8ad77bcd2",
-    "dep_changes.json": "79ca641c6151d9bc0efd4ba7f71a57c372fc62b00ec9d417b55ba9c0108f49f3",
-    "dep_diffs/summary.json": "c1ebc9e4e0291f9c34c86272f30fe2ffa21c68b6e583e4b28f4bb70884330506"
-  },
-  "execution": "No upstream execution during review; local central-flag compile (amd64/arm64) after review."
+  "local_build_verification": "go1.27.5 (GOTOOLCHAIN download, sumdb-verified) with central flags: CGO=0, -mod=readonly -trimpath -buildvcs=false -tags=timetzdata, amd64 and arm64 both built.",
+  "limitations": [
+    "Reachable in-module diff screened in full, sensitive chains read; pure refactor lines screened only.",
+    "Dependency diffs screened by pattern; no upstream execution beyond local compilation, no tests or scanning."
+  ]
 }

@@ -1,3 +1,20 @@
+# Watchtower v1.25.0 中央交付增量审查
+
+**结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**
+
+基线 v1.24.3 `eefdc7a89a54d678e81ba472e92fd0796dfd3230` → 候选 v1.25.0 `5dedd4170f98e98ca0a0ecd08af9a721aa83a4e3`。正式 release 非 draft/prerelease，annotated tag 对象 `a483c5f3d16a2bdfd3f4432f0a51baa76aa0b7b3` 解引用到候选完整 SHA。
+
+- 173 个提交、170 个变更路径。用 `go list -deps` 从 `main` 做可达性分析（linux amd64/arm64、CGO=0、`timetzdata`）：98 个包全部在 `cmd/ internal/` 内，COPY 白名单不变；可达变更文件 43 个、约 6,057 行差异全量筛查，自更新编排容器、卷清理、Compose 环境导出、重启替换流程逐段阅读。
+- **自更新编排容器：** 挂载改为只取 Watchtower 自身容器上提供 Docker socket 和 `DOCKER_CERT_PATH` 下 ca/cert/key.pem 的那几个挂载；照搬自身的网络模式、所连网络、DNS、ExtraHosts、SecurityOpt、UsernsMode、日志配置。没有 Privileged、CapAdd 或新的宿主机路径。传入的环境变量只多了卷清理、CPU 拷贝模式、日志级别/格式等非敏感设置，不含通知 URL 或凭据。
+- **卷清理：** 新增 `VolumeRemove`（非强制），只在开启 `--remove-volumes` 时，删除 Watchtower 自己用标签记录、且挂在被删容器上的匿名卷。
+- **其他：** 重启替换流程重写（新 `restart/replacement.go` 只用已有的容器操作）；新增 `--notification-report-skip-unchanged`；Compose 重建的服务强制 `pull_policy: build`。没有新 URL、进程执行、文件写入或网络目标。
+- **依赖：** 中央构建可达的模块中 37 个升级、新增 `go.opentelemetry.io/proto/slim/otlp`、去掉 `cenkalti/backoff/v5`。`go mod verify` 全部与 go.sum 一致；逐模块对比可达包的非测试源码差异并做敏感筛查。go-brrr 改用 pseudo-version `7f3bd1ff320b`（proxy Origin 与 GitHub 提交一致，即默认分支最新提交）：命中全是 brotli 解码热路径的 unsafe 指针读写，没有 I/O。otel 只新增 `OTEL_GO_X_*` 实验开关读取；shoutrrr 约 4.9k 行无新 URL，目标仍由运营方通知 URL 决定。
+- **中央边界变更：** 上游 `go.mod` 要求 `go 1.27.5`，builder 换成官方 `golang:1.27.5-alpine3.25` 的 linux/amd64 manifest `sha256:8880bf9b77fb0f31eaf36b526f5a11eeaa808318e3d54468af6ec8771f2229fb`（index `sha256:373193bc…`，config `sha256:6285793f…`，`GOLANG_VERSION=1.27.5`）。其余白名单、CGO=0、readonly、timetzdata、scratch 运行时不变；批准门禁已重算散列。本地用 go1.27.5 按中央参数交叉编译 amd64/arm64 通过。
+
+[增量证据](incremental-review-evidence.json)；[批准门禁](review-approval.json)。依赖差异只做模式筛查；没有运行测试或扫描。不部署或重启服务。以下为历史记录。
+
+---
+
 # Watchtower v1.24.3 中央交付增量审查
 
 **结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**
