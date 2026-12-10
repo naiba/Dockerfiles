@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLIPROXYAPI_REPOSITORY: https://github.com/router-for-me/CLIProxyAPI.git
-      CLIPROXYAPI_COMMIT: 4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2
+      CLIPROXYAPI_COMMIT: 44c9b4e06f50259502dde8ff106c9614b35180b4
       # 内置插件：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/plugins-review.md）
       ANTIGRAVITY_PRIORITY_REPOSITORY: https://github.com/ygq-future/antigravity-priority.git
       ANTIGRAVITY_PRIORITY_TAG: v1.4.3

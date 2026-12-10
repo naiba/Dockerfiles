@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.18",
-  "commit": "4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2",
+  "version": "v8.1.19",
+  "commit": "44c9b4e06f50259502dde8ff106c9614b35180b4",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.17",
-    "commit": "b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00",
-    "central_repository_commit": "5fe0bbe0bf60d7197316e6258e5cee07c9c159fd",
-    "review_result_sha256": "5ac9646c514b9dc8dca748df721b768bc54cf5962eaf9f2c829fbc2bdbd3c18a"
+    "version": "v8.1.18",
+    "commit": "4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2",
+    "central_repository_commit": "aaf68fbd95793f3820cc8a7af4574f59d6bb94b5",
+    "review_result_sha256": "12a897eb8239f7024728b0274ff5c7817efe455fe5ee451e19e11f6f9ee525b1"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.18",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.19",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false
@@ -23,24 +23,23 @@
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
     "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.4 CGO build of 4b6f627 (./cmd/server) succeeded; internal/pluginhost and internal/store tests pass."
+    "local_build_verification": "Local Go 1.27.5 CGO build of 44c9b4e (./cmd/server) succeeded; sdk/cliproxy/auth, internal/signature and internal/runtime/executor tests pass."
   },
   "coverage": {
-    "changed_paths": 78,
-    "compare_files": 78,
-    "non_test_paths": 49,
-    "test_paths": 29,
-    "production_diff_lines": 3195,
-    "method": "12 commits, compare untruncated (78 < 300). Non-test diff screened in full: no new or removed URLs, no new exec/file-write/dial/embed/cgo patterns; one new env read OBJECTSTORE_ALLOW_UNCONDITIONAL (parsed with strconv.ParseBool). Read in full: cmd/server/main.go, store object_refresh_journal/objectstore, pluginhost adapters_executors_compaction, claude cloaking, devin executor, new websocket goroutine."
+    "commits": 9,
+    "changed_paths": 33,
+    "non_test_paths": 22,
+    "production_diff_lines": 1631,
+    "method": "Compare untruncated. Non-test diff screened in full: no new or removed URLs, exec, env, file-write, dial, embed, unsafe or cgo patterns. go.mod/go.sum of the main module unchanged; examples/ is outside the central build. pluginhost and cgo-only files unchanged."
   },
   "semantic_findings": [
-    "Plugin protocol SchemaVersion/ABI unchanged; pluginhost adds host-side Responses compaction for non-Responses plugin executors, routed through the existing executePreparedWithAttribution path with no new network access.",
-    "Object store: optional OBJECTSTORE_ALLOW_UNCONDITIONAL routes refresh claims to the local FileRefreshJournal under the spool/auth dir (off by default, object store unused in this deployment).",
-    "Devin stream releases queued content once the thought signature is complete (protowire parse of the signature only); Claude sdk-cli cloak emits empty tools array; codex per-credential disable-image-generation; translator, schema and quota classification fixes: state and payload logic."
+    "Gemini/Vertex executors surface in-band SSE error frames with upstream status; Antigravity allows mid-request failover for scrubbable thought signatures (request ownership tracking in sdk/cliproxy/auth).",
+    "Management model definitions include discovered OAuth plugin candidates; new Meta Muse Ember 1.1 model entry in models.json.",
+    "Claude tool_use provenance stripping made linear; Codex websocket turn context preserved on Home stream error: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "go.mod/go.sum unchanged"
+    "note": "main go.mod/go.sum unchanged"
   },
   "other_upstreams": [
     {
@@ -64,9 +63,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/cpa-src (checkout of 4b6f627)",
+  "local_evidence_directory": "/root/cpa-src (checkout of 44c9b4e)",
   "limitations": [
-    "Static malicious-code increment only; 3.2k non-test lines screened, high-risk files read in full.",
-    "Only pluginhost/store tests run locally; no scanning."
+    "Static malicious-code increment only; 1.6k non-test lines screened.",
+    "Only selected package tests run locally; no scanning."
   ]
 }

@@ -1,18 +1,18 @@
-# CLIProxyAPI v8.1.18 静态源码审查
+# CLIProxyAPI v8.1.19 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.17 `b2e9927fc1f8be7e4c801f1bec58a8fe6c2a3f00`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/5fe0bbe0bf60d7197316e6258e5cee07c9c159fd/cliproxyapi/review-result.json)。
-- 候选：[v8.1.18 / 4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2](https://github.com/router-for-me/CLIProxyAPI/commit/4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2)，官方非 draft/prerelease release，12 个提交。
-- 78 个变更路径（compare 未截断），49 个非测试文件、约 3.2k 行差异全量筛查：没有新增或移除 URL，没有新增命令执行、文件写入、网络连接、embed 或 cgo；新增一个环境变量 `OBJECTSTORE_ALLOW_UNCONDITIONAL`。go.mod/go.sum 未变。cgo 专用的 pluginhost 文件未变。
+- 基线：v8.1.18 `4b6f627dd4bd86c76248fd5f3e1fbbc01545bdc2`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/aaf68fbd95793f3820cc8a7af4574f59d6bb94b5/cliproxyapi/review-result.json)。
+- 候选：[v8.1.19 / 44c9b4e06f50259502dde8ff106c9614b35180b4](https://github.com/router-for-me/CLIProxyAPI/commit/44c9b4e06f50259502dde8ff106c9614b35180b4)，官方非 draft/prerelease release，9 个提交。
+- 33 个变更路径（compare 未截断），22 个非测试文件、约 1.6k 行差异全量筛查：没有新增或移除 URL，没有新增命令执行、环境变量、文件写入、网络连接、embed、unsafe 或 cgo。主模块 go.mod/go.sum 未变，`examples/` 不进中央构建；pluginhost 与 cgo 专用文件未变。
 
 ## 语义结论
 
-1. **插件协议：** SchemaVersion 与 ABI 均未变；宿主为非 Responses 插件执行器新增 Responses compaction，走已有的执行路径，没有新网络访问。
-2. **对象存储：** 可选的 `OBJECTSTORE_ALLOW_UNCONDITIONAL` 让刷新声明改用 spool/认证目录下的本地日志，默认关闭，本部署不用对象存储。
-3. **其他：** Devin 流在思考签名完整后放行内容（只解析签名 protowire）、Claude sdk-cli cloak 补空 tools、Codex 按凭据关闭生图、转换器/schema/配额分类修复：状态和载荷逻辑。
+1. **Gemini/Vertex：** SSE 流里的错误帧按上游状态码返回。
+2. **Antigravity：** 思考签名可清洗时允许请求中途切换凭据（`sdk/cliproxy/auth` 的请求归属跟踪）。
+3. **其他：** 管理接口的模型定义包含已发现的 OAuth 插件候选；新增 Meta Muse Ember 1.1 模型条目；Claude tool_use 字段清理改为线性；Codex websocket 出错时保留当前轮次上下文：状态和载荷逻辑。
 
-本地用 Go 1.27.4 以 CGO 编译 `./cmd/server` 通过，pluginhost 与 store 测试通过。未做扫描。
+本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，auth、signature、executor 测试通过。未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 
