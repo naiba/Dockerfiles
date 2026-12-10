@@ -4,11 +4,11 @@
     {
       "id": "antigravity-priority",
       "repository": "ygq-future/antigravity-priority",
-      "tag": "v1.4.3",
-      "commit": "2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc",
+      "tag": "v1.4.4",
+      "commit": "1492c375b6bf2480d5f70a3452636e64e2f9194f",
       "ref_type": "commit",
       "conclusion": "通过",
-      "approved_at": "2026-12-08",
+      "approved_at": "2026-12-10",
       "build": "go build -buildmode=c-shared -trimpath -ldflags=\"-s -w\" . (CGO_ENABLED=1, GOTOOLCHAIN=local, golang:1.27-trixie)",
       "coverage": {
         "packages": 12,
@@ -34,21 +34,26 @@
           "commit": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
           "conclusion": "通过",
           "approved_at": "2026-12-05"
+        },
+        {
+          "tag": "v1.4.3",
+          "commit": "2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc",
+          "conclusion": "通过",
+          "approved_at": "2026-12-08"
         }
       ],
       "increment": {
-        "base": "185a3ff860c8e4c524eef2cc3026e565a68ff66a",
-        "files": 41,
-        "commits": 7,
+        "base": "2d61c9ca27bb20dbeffdef0dbd4284ebf555eacc",
+        "files": 16,
+        "commits": 3,
         "go_mod_sum_changed": false,
-        "method": "all non-test Go changes in internal/ read; management page script/markup changes screened; cmd/devserver is a dev tool outside the c-shared build",
+        "method": "all non-test Go and management script changes read",
         "findings": [
-          "Thinking-suffix aggregation in model selectors and exclusion matching (base entry excludes all suffix variants).",
-          "Idle-resume probe reuses ListAuthFiles + existing quota probe through host callbacks; usage watermarks keep concurrent local usage estimates.",
-          "Quota buckets without resetTime accepted.",
-          "No new hosts, URLs, file, exec or credential flows."
+          "Quota windows at 100% remaining without resetTime accepted as fresh evidence (HasValidResetOrFullQuota).",
+          "History tab auto-refreshes every 15s while visible via the existing same-origin history endpoint.",
+          "No new hosts, file, exec or credential flows."
         ],
-        "local_verification": "Go 1.27.4 c-shared build OK; all internal/... tests pass."
+        "local_verification": "Go 1.27.5 c-shared build OK; all internal/... tests pass."
       }
     },
     {

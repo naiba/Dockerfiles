@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "repository": "router-for-me/Cli-Proxy-API-Management-Center",
-  "tag": "v1.29.5",
-  "commit": "d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d",
+  "tag": "v1.29.6",
+  "commit": "34951f816c2f55b736616b24c2e8e5e14c7af3d4",
   "ref_type": "commit",
   "conclusion": "通过",
-  "approved_at": "2026-12-05",
+  "approved_at": "2026-12-10",
   "build": "node:26-trixie-slim with bun from oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build (vite on Node); sha256sum -c against MANAGEMENT_CENTER_SHA256; dist/index.html -> /app/static/management.html",
   "reproducible": {
-    "sha256": "d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a",
+    "sha256": "d3fdd62f5d33c3fd78fd0d40d14661671789381e67be424bb6280f6b1cc9521f",
     "equals_release_asset_digest": true,
-    "local_toolchain": "Node 26 + bun 1.4.5",
+    "local_toolchain": "Node 26.15.0 + bun 1.4.5",
     "ci_gate": "Dockerfile fails unless the build equals the release asset digest",
     "note": "Building inside oven/bun without Node runs vite under bun and produces a different preload helper; the first CI run did this and was corrected."
   },
@@ -37,9 +37,30 @@
     "install_scripts_executed": false
   },
   "deployment_requirement": "management.disable-auto-update-panel: true",
-  "local_evidence_directory": "/root/upstream-release-review/management-center/",
+  "local_evidence_directory": "/root/management-center-build-v1.29.6 (worktree of 34951f8)",
   "limitations": [
     "Static review only; dependencies not code-reviewed.",
     "72 lock entries without integrity rely on npm version immutability."
-  ]
+  ],
+  "history": [
+    {
+      "tag": "v1.29.5",
+      "commit": "d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d",
+      "sha256": "d072c8de222dae4e3d4d0469d91e432e51574ee292e6e128df23f196d39da94a",
+      "conclusion": "通过",
+      "approved_at": "2026-12-05"
+    }
+  ],
+  "increment": {
+    "base": "d4c948e95278cd73f8b9f9a1d949bb43f90cdd3d",
+    "commits": 3,
+    "files": 67,
+    "package_json_and_bun_lock_changed": false,
+    "method": "non-test diff screened for URLs, fetch/XHR, eval/Function, HTML injection, postMessage, storage, dynamic import; Google Ultra quota and OAuth changes read",
+    "findings": [
+      "Google AI Ultra OAuth and quota lookup; the quota request to generativelanguage.googleapis.com goes through CPA /v0/management/api-call with the $TOKEN$ placeholder, like Antigravity.",
+      "Log page filtering/parsing refactor and UI changes.",
+      "No new direct network calls, eval or HTML injection; dependencies unchanged."
+    ]
+  }
 }

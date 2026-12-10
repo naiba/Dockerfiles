@@ -4,6 +4,14 @@
 
 审查范围：每个插件第一次审查时，读完 c-shared 主包能到达的全部非测试源码；依赖核对来源，并复用已批准的基线。插件升级时，与 CLIProxyAPI 一样只审"已批准 SHA → 新正式版 SHA"的增量。审查没有执行上游代码、运行测试或扫描。结构化记录见 [`plugins-review-result.json`](plugins-review-result.json)。
 
+## antigravity-priority v1.4.4（增量）
+
+结论：**通过**。
+- **来源：** 正式 release `v1.4.4`，tag 直接指向 commit `1492c375b6bf2480d5f70a3452636e64e2f9194f`。
+- **范围：** 相对 v1.4.3 共 16 个文件、3 个提交，go.mod/go.sum 没变；非测试改动全部读完。
+- **改动：** 额度剩余 100% 且没有 resetTime 的窗口也视为有效证据；请求历史页在可见时每 15 秒经原有的同源接口静默刷新。
+- 没有新的请求目标、文件操作、命令执行或凭据流向。本地 c-shared 编译通过，internal 全部测试通过。
+
 ## antigravity-priority v1.4.3（增量）
 
 结论：**通过**。

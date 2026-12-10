@@ -25,4 +25,4 @@
 
 ## 其他上游
 
-- CPA Usage Keeper（v2.2.1）、Watchtower（v1.24.3）、管理面板（v1.29.5）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.3（增量审查通过，见 plugins-review.md）。
+- CPA Usage Keeper（v2.2.1）、Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.6（增量审查通过，见 plugins-review.md）。

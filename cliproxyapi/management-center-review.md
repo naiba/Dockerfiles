@@ -2,6 +2,15 @@
 
 CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库改为在镜像构建时，从固定 SHA 的源码构建面板，放到 `/app/static/management.html`。部署时必须设置 `management.disable-auto-update-panel: true`：面板文件已存在、又关闭了自动更新时，CPA 不会再从网络下载。
 
+## Cli-Proxy-API-Management-Center v1.29.6（增量）
+
+结论：**通过**。
+
+- **来源：** 正式 release `v1.29.6`，tag 直接指向 commit `34951f816c2f55b736616b24c2e8e5e14c7af3d4`。
+- **范围：** 相对 v1.29.5 共 3 个提交、67 个文件；`package.json` 与 `bun.lock` 未变，依赖不需重审。非测试改动按外部 URL、fetch/XHR、eval/Function、HTML 注入、postMessage、存储、动态 import 筛查；Google AI Ultra 的 OAuth 与额度查询逐段阅读。
+- **改动：** 新增 Google AI Ultra 登录与额度查询，额度请求经 CPA 的 `/v0/management/api-call` 发往 `generativelanguage.googleapis.com`，token 用 `$TOKEN$` 占位由后端替换，与 Antigravity 相同；日志页过滤与解析重构；其余为界面调整。没有新的直接网络调用。
+- **可复现：** 本地 Node 26.15.0 + bun 1.4.5 构建结果 sha256 `d3fdd62f5d33c3fd78fd0d40d14661671789381e67be424bb6280f6b1cc9521f`，与 release 附件 digest 逐字节一致，已写入 `MANAGEMENT_CENTER_SHA256`。
+
 ## Cli-Proxy-API-Management-Center v1.29.5
 
 结论：**通过**（附说明）。
