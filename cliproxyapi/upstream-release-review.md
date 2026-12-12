@@ -1,19 +1,18 @@
-# CLIProxyAPI v8.1.20 静态源码审查
+# CLIProxyAPI v8.1.22 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.19 `44c9b4e06f50259502dde8ff106c9614b35180b4`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/1b0028dbb8666a9ebcb4b17ddfc053d1f08dee72/cliproxyapi/review-result.json)。
-- 候选：[v8.1.20 / 8aaf875c8dddf577d47f57b01206bdffa255ddbb](https://github.com/router-for-me/CLIProxyAPI/commit/8aaf875c8dddf577d47f57b01206bdffa255ddbb)，官方非 draft/prerelease release，3 个提交。
-- 70 个变更路径（compare 未截断），52 个非测试文件、约 5.4k 行差异全量筛查，新增 URL 逐个列出核对；新的 Google AI Ultra 提供方、执行器请求构造、DPoP 密钥、文件写入和新 HTTP 路由逐段阅读。主模块 go.mod/go.sum 未变；pluginhost 与 cgo 专用文件未变。
+- 基线：v8.1.20 `8aaf875c8dddf577d47f57b01206bdffa255ddbb`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/445c07ccc2b060cd27b1879c9a0c7f6e95b1c6a1/cliproxyapi/review-result.json)。
+- 候选：[v8.1.22 / f54522960e1330dbc1f7431bc9c68d0f2ad31972](https://github.com/router-for-me/CLIProxyAPI/commit/f54522960e1330dbc1f7431bc9c68d0f2ad31972)，官方非 draft/prerelease release，18 个提交；中间的 v8.1.21 包含在同一增量内。
+- 107 个变更路径（compare 未截断），69 个非测试文件、约 7k 行 Go 差异全量筛查（模型目录 JSON 只含模型元数据和提示词模板，不参与模式筛查）：没有新增或移除 URL，没有新增命令执行、环境变量、文件写入、网络连接、embed、unsafe 或 cgo。主模块 go.mod/go.sum 未变；cgo 专用的 pluginhost 文件未变。
 
 ## 语义结论
 
-1. **Google AI Ultra 登录（新）：** PKCE + DPoP，P-256 密钥在本地生成并随凭据存进认证文件。请求只发往 `accounts.google.com`、`oauth2.googleapis.com`（token/revoke）和 `generativelanguage.googleapis.com`；base_url 只能由认证文件覆盖。client-id/secret/version 由运营方配置，三项配齐前不启用，本部署不受影响。
-2. **新路由：** 未鉴权的 `GET /google-ultra/callback` 复用已有的 `WriteOAuthCallbackFileForPendingSession`，只给 state 匹配的待处理会话写回调文件，与其他提供方一致。
-3. **文件：** 认证目录内的重新授权标记文件（0600）；命令行登录在认证目录里等回调文件。
-4. **其他：** Antigravity 思考变体继承静态联网搜索；签名历史重放保护只作用于 Antigravity；interactions 转换器调整：状态和载荷逻辑。
+1. **插件协议：** SchemaVersion 12 → 13，响应/流拦截器可选择不接收请求体，只对声明 13 及以上的插件生效；ABI 未变，内置插件照常加载。
+2. **Meta：** 新增 HTTP/1.1 传输和提供方级连接池，基于已有的 httptransport/proxyutil，没有新的请求目标。
+3. **其他：** Gemini Nano Banana 3 生图/改图、Claude cloak 选项、Antigravity 补全 Claude 工具调用 ID、转换器与用量修复：状态和载荷逻辑。
 
-本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，googleultra、sdk/auth、internal/api、auth 调度测试通过。未做扫描。
+本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，pluginhost、handlers、executor/helps 测试通过。未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 

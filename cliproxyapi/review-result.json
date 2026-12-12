@@ -1,20 +1,21 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.20",
-  "commit": "8aaf875c8dddf577d47f57b01206bdffa255ddbb",
+  "version": "v8.1.22",
+  "commit": "f54522960e1330dbc1f7431bc9c68d0f2ad31972",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.19",
-    "commit": "44c9b4e06f50259502dde8ff106c9614b35180b4",
-    "central_repository_commit": "1b0028dbb8666a9ebcb4b17ddfc053d1f08dee72",
-    "review_result_sha256": "33c2aef5bf31036689198ff87fe566d99e608ebdcd39a494f5815ed59184069e"
+    "version": "v8.1.20",
+    "commit": "8aaf875c8dddf577d47f57b01206bdffa255ddbb",
+    "central_repository_commit": "445c07ccc2b060cd27b1879c9a0c7f6e95b1c6a1",
+    "review_result_sha256": "174e1f55adb91eea3bbb151af8a8d679f299a30a00753e2afd141a4245fd8d5a"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.20",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.22",
     "ref_type": "commit",
     "draft": false,
-    "prerelease": false
+    "prerelease": false,
+    "skipped_intermediate": "v8.1.21 (covered by the same increment)"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
@@ -23,20 +24,19 @@
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
     "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.5 CGO build of 8aaf875 (./cmd/server) succeeded; googleultra, sdk/auth, internal/api/... and sdk/cliproxy/auth tests pass."
+    "local_build_verification": "Local Go 1.27.5 CGO build of f545229 (./cmd/server) succeeded; internal/pluginhost, sdk/api/handlers/... and executor/helps tests pass."
   },
   "coverage": {
-    "commits": 3,
-    "changed_paths": 70,
-    "non_test_paths": 52,
-    "production_diff_lines": 5393,
-    "method": "Compare untruncated. Non-test diff screened in full; every added URL listed (Google accounts/oauth2/googleapis endpoints and the 127.0.0.1 CLI callback). New googleultra package, executor request construction, DPoP key handling, file writes and the new HTTP route read. main go.mod/go.sum unchanged; pluginhost and cgo-only files unchanged."
+    "commits": 18,
+    "changed_paths": 107,
+    "non_test_paths": 69,
+    "production_diff_lines": 6993,
+    "method": "Compare untruncated. Non-test Go diff (JSON model catalogs excluded from pattern screen, they only carry model metadata and prompt templates) screened in full: no new or removed URLs, exec, env, file-write, dial, embed, unsafe or cgo patterns. pluginhost interceptor/schema changes, new Meta transport and interceptor host read. main go.mod/go.sum unchanged; cgo-only pluginhost files unchanged."
   },
   "semantic_findings": [
-    "New Google AI Ultra OAuth provider: PKCE + DPoP (P-256 key generated locally and stored in the auth file metadata); endpoints accounts.google.com, oauth2.googleapis.com token/revoke and generativelanguage.googleapis.com (base_url overridable only from the auth file). client-id/secret/version come from operator config; the provider stays disabled until all three are set, so this deployment is unaffected.",
-    "New unauthenticated GET /google-ultra/callback reuses the existing WriteOAuthCallbackFileForPendingSession, which only writes for a pending session with matching state, same as other providers.",
-    "Reconsent flag file (0600) inside the auth dir; CLI login waits on a callback file in the auth dir.",
-    "Antigravity thinking variants inherit static web search; signed-history replay guard scoped to Antigravity attempts; interactions translator changes: state and payload logic."
+    "Plugin protocol SchemaVersion 12 -> 13: response/stream interceptors may opt out of receiving request bodies; flags honored only for plugins declaring >= 13, ABI unchanged, so built-in plugins keep loading.",
+    "Meta executor gets an HTTP/1.1 transport with a provider-wide connection pool built on the existing httptransport/proxyutil; no new destinations.",
+    "Gemini Nano Banana 3 image generation/editing, Claude cloak options (caller system as reminder, cache scope), Antigravity Claude tool-call ID synthesis, translator and usage fixes: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -64,9 +64,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/cpa-src (checkout of 8aaf875)",
+  "local_evidence_directory": "/root/cpa-src (checkout of f545229)",
   "limitations": [
-    "Static malicious-code increment only; 5.4k non-test lines screened, new provider and network/file paths read.",
+    "Static malicious-code increment only; 7k non-test lines screened, plugin protocol and new transport read.",
     "Only selected package tests run locally; no scanning."
   ]
 }
