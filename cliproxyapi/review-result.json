@@ -1,21 +1,20 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.22",
-  "commit": "f54522960e1330dbc1f7431bc9c68d0f2ad31972",
+  "version": "v8.1.23",
+  "commit": "60c4f9a7395c20c140d244740a766158137efbae",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.20",
-    "commit": "8aaf875c8dddf577d47f57b01206bdffa255ddbb",
-    "central_repository_commit": "445c07ccc2b060cd27b1879c9a0c7f6e95b1c6a1",
-    "review_result_sha256": "174e1f55adb91eea3bbb151af8a8d679f299a30a00753e2afd141a4245fd8d5a"
+    "version": "v8.1.22",
+    "commit": "f54522960e1330dbc1f7431bc9c68d0f2ad31972",
+    "central_repository_commit": "adca872c2b37cf5a211eab1b6142b30540c3bc62",
+    "review_result_sha256": "f35e209015d5b1d2c0a6055eae861ed1d6d4c5c36ae807655510c8e537be8648"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.22",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.23",
     "ref_type": "commit",
     "draft": false,
-    "prerelease": false,
-    "skipped_intermediate": "v8.1.21 (covered by the same increment)"
+    "prerelease": false
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
@@ -24,19 +23,17 @@
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
     "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.5 CGO build of f545229 (./cmd/server) succeeded; internal/pluginhost, sdk/api/handlers/... and executor/helps tests pass."
+    "local_build_verification": "Local Go 1.27.5 CGO build of 60c4f9a (./cmd/server) succeeded; executor/helps and internal/client/codex tests pass."
   },
   "coverage": {
-    "commits": 18,
-    "changed_paths": 107,
-    "non_test_paths": 69,
-    "production_diff_lines": 6993,
-    "method": "Compare untruncated. Non-test Go diff (JSON model catalogs excluded from pattern screen, they only carry model metadata and prompt templates) screened in full: no new or removed URLs, exec, env, file-write, dial, embed, unsafe or cgo patterns. pluginhost interceptor/schema changes, new Meta transport and interceptor host read. main go.mod/go.sum unchanged; cgo-only pluginhost files unchanged."
+    "commits": 4,
+    "changed_paths": 24,
+    "non_test_paths": 12,
+    "production_diff_lines": 310,
+    "method": "Compare untruncated. Non-test Go diff read in full: no new or removed URLs, exec, env, file-write, dial, embed, unsafe or cgo. go.mod/go.sum, pluginhost and plugin ABI unchanged."
   },
   "semantic_findings": [
-    "Plugin protocol SchemaVersion 12 -> 13: response/stream interceptors may opt out of receiving request bodies; flags honored only for plugins declaring >= 13, ABI unchanged, so built-in plugins keep loading.",
-    "Meta executor gets an HTTP/1.1 transport with a provider-wide connection pool built on the existing httptransport/proxyutil; no new destinations.",
-    "Gemini Nano Banana 3 image generation/editing, Claude cloak options (caller system as reminder, cache scope), Antigravity Claude tool-call ID synthesis, translator and usage fixes: state and payload logic."
+    "Vertex streams function-call arguments and supports per-model context length overrides; Codex persistent/ultra mode model metadata: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -44,8 +41,8 @@
   },
   "other_upstreams": [
     {
-      "repository": "Willxup/cpa-usage-keeper v2.2.1",
-      "conclusion": "无新版"
+      "repository": "Willxup/cpa-usage-keeper v2.2.2",
+      "conclusion": "已更新（见 cliproxyapiplus/upstream-release-review.md）"
     },
     {
       "repository": "nicholas-fedor/watchtower v1.25.0",
@@ -64,9 +61,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/cpa-src (checkout of f545229)",
+  "local_evidence_directory": "/root/cpa-src (checkout of 60c4f9a)",
   "limitations": [
-    "Static malicious-code increment only; 7k non-test lines screened, plugin protocol and new transport read.",
+    "Static malicious-code increment only.",
     "Only selected package tests run locally; no scanning."
   ]
 }

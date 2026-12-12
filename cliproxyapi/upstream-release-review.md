@@ -1,18 +1,13 @@
-# CLIProxyAPI v8.1.22 静态源码审查
+# CLIProxyAPI v8.1.23 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.20 `8aaf875c8dddf577d47f57b01206bdffa255ddbb`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/445c07ccc2b060cd27b1879c9a0c7f6e95b1c6a1/cliproxyapi/review-result.json)。
-- 候选：[v8.1.22 / f54522960e1330dbc1f7431bc9c68d0f2ad31972](https://github.com/router-for-me/CLIProxyAPI/commit/f54522960e1330dbc1f7431bc9c68d0f2ad31972)，官方非 draft/prerelease release，18 个提交；中间的 v8.1.21 包含在同一增量内。
-- 107 个变更路径（compare 未截断），69 个非测试文件、约 7k 行 Go 差异全量筛查（模型目录 JSON 只含模型元数据和提示词模板，不参与模式筛查）：没有新增或移除 URL，没有新增命令执行、环境变量、文件写入、网络连接、embed、unsafe 或 cgo。主模块 go.mod/go.sum 未变；cgo 专用的 pluginhost 文件未变。
+- 基线：v8.1.22 `f54522960e1330dbc1f7431bc9c68d0f2ad31972`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/adca872c2b37cf5a211eab1b6142b30540c3bc62/cliproxyapi/review-result.json)。
+- 候选：[v8.1.23 / 60c4f9a7395c20c140d244740a766158137efbae](https://github.com/router-for-me/CLIProxyAPI/commit/60c4f9a7395c20c140d244740a766158137efbae)，官方非 draft/prerelease release，4 个提交。
+- 24 个变更路径，12 个非测试文件、约 310 行差异全部读完：没有新增 URL、命令执行、环境变量、文件写入、网络连接或 cgo。go.mod/go.sum、pluginhost 与插件 ABI 未变。
+- 改动：Vertex 流式输出函数调用参数、按模型覆盖上下文长度；Codex persistent/ultra 模式的模型元数据。
 
-## 语义结论
-
-1. **插件协议：** SchemaVersion 12 → 13，响应/流拦截器可选择不接收请求体，只对声明 13 及以上的插件生效；ABI 未变，内置插件照常加载。
-2. **Meta：** 新增 HTTP/1.1 传输和提供方级连接池，基于已有的 httptransport/proxyutil，没有新的请求目标。
-3. **其他：** Gemini Nano Banana 3 生图/改图、Claude cloak 选项、Antigravity 补全 Claude 工具调用 ID、转换器与用量修复：状态和载荷逻辑。
-
-本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，pluginhost、handlers、executor/helps 测试通过。未做扫描。
+本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，相关测试通过。未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 
@@ -24,4 +19,6 @@
 
 ## 其他上游
 
-- CPA Usage Keeper（v2.2.1）、Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.6（增量审查通过，见 plugins-review.md）。
+- Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.6（增量审查通过，见 plugins-review.md）。
+
+- CPA Usage Keeper 已更新到 v2.2.2（见 [cliproxyapiplus/upstream-release-review.md](../cliproxyapiplus/upstream-release-review.md)）。
