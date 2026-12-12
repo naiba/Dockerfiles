@@ -1,64 +1,34 @@
 {
   "status": "通过",
   "repository": "Willxup/cpa-usage-keeper",
-  "tag": "v2.2.1",
-  "base": "fdbce58d2701905ec6f79f56b305137f2c6c9b17",
-  "candidate": "ee142df20b04b90d5acf7749e1eff02f932e1113",
-  "approved_at": "2026-12-05",
-  "scope": "Static malicious-code review of fdbce58...ee142df within the central Dockerfile.keeper boundary (npm ci incl. dev deps, vite build, CGO go build, alpine runtime).",
-  "boundary": {
-    "locked_at": "2026-10-31T00:31:04.509206+00:00",
-    "central_commit": "c28336b72407e416535cdadc7b67c3224218bcc1",
-    "baseline_review": "/root/upstream-release-review/keeper-v2.0.2/review-result.json",
-    "baseline_review_sha256": "4111b49327b34c2ea6561921edf936897ce4bbf3ef887e5369716e4ea94544c6",
-    "inherited_boundary": {
-      "repository": "Willxup/cpa-usage-keeper",
-      "base": "5604768d352a1a85dd5c087b4e85bd657a159a02",
-      "candidate": "46fe6278db0c47a5460e882fa1742f15ab49bb14",
-      "central_head": "7eee52a81246e211bfa104de6370fee4fd43cb01",
-      "central_files": {
-        ".github/workflows/cliproxyapiplus-keeper.yml": "bdc6b8cedf19fdda6a08b00129ef7f6e0f74996c9ce112f3c10db1aabf55e13b",
-        "cliproxyapiplus/Dockerfile.keeper": "76deae12910b71a988f13ec2f855eebd9ae67fd6180bffe3158081309cb34fe6"
-      },
-      "boundary": "Existing central keeper workflow substitutes cliproxyapiplus/Dockerfile.keeper; node:22-alpine npm ci and npm run build; golang:1.26-alpine go mod download and CGO build cmd/server/main.go with cmd/internal/web static inputs; alpine:3.24 runtime with docker-entrypoint.sh, embedded frontend and /data. Review all changed files including tests/docs; only changed dependency provenance/install behavior and necessary sensitive implementations. Reuse identical baseline inputs.",
-      "exclusions": [
-        "Do not recursively review unchanged approved dependencies or baseline source.",
-        "Upstream CI/dev action/toolchain implementations not executed by central workflow remain outside recursive dependency verification; changed upstream workflow files themselves still require full review.",
-        "No upstream execution/install/build/tests/scanners; no deployment/restart."
-      ],
-      "full_file_review_requirement_unchanged": true,
-      "approved_baseline_review_sha256": "35da9869a038bf2dd930d1de4c9d80f70ccbf59c68cf1c6de0120ca599fb4717"
-    },
-    "current_central_files": {
-      "cliproxyapiplus/Dockerfile.keeper": "76deae12910b71a988f13ec2f855eebd9ae67fd6180bffe3158081309cb34fe6",
-      ".github/workflows/cliproxyapiplus-keeper.yml": "5be1c9e7c4d787c17439441a191865e32a4c76a8b00e28f1f3583775236c3c80"
-    },
-    "actual_central_build_note": "Current hashed Dockerfile uses CGO_ENABLED=1 with build-base. Inherited textual CGO description is stale; actual unchanged approved central file is authoritative."
+  "tag": "v2.2.2",
+  "base": "ee142df20b04b90d5acf7749e1eff02f932e1113",
+  "candidate": "b835dc560e3229ae7718e45231f6a900cbb30e15",
+  "approved_at": "2026-12-12",
+  "previous_review": {
+    "central_commit": "adca872c2b37cf5a211eab1b6142b30540c3bc62",
+    "path": "cliproxyapiplus/keeper-review-result.json",
+    "sha256": "d70de51370d8c768ebc7c97327d8a2a8195d691f1b298e16e0023d1ac64ea1b3"
   },
-  "central_boundary_update": "web-builder node:26-alpine3.24 -> node:26-alpine3.25 (static asset output only). go-builder and runtime stay alpine3.24 until golang:*-alpine3.25 exists, keeping the CGO musl pair aligned. Central image sets ENV RANKING_ENABLED=false (upstream default true) at the operator's request (2026-12-05).",
-  "builder_update_2026_11_26": "web-builder node:24-alpine → node:26-alpine3.24 (Node 26 LTS) and go-builder golang:1.26-alpine → golang:1.27-alpine3.24; reviewed v2.1.2 source verified locally with Node 26 npm ci + vite build and Go 1.27.4 CGO build before publishing. Lockfile, entrypoint and alpine:3.24 runtime unchanged.",
+  "scope": "Static malicious-code review of ee142df...b835dc5 within the central Dockerfile.keeper boundary (npm ci, vite build, CGO go build, alpine runtime).",
   "coverage": {
-    "changed_paths": 101,
-    "compare_files": 101,
-    "non_test_paths": 68,
-    "test_paths": 33,
-    "binary": 1,
-    "production_diff_lines": 7094,
-    "method": "Trees untruncated; change set equals compare. Go source diff read in full (API key plaintext toggle, quota UA strings, ranking board names, sync log filter). Web diff screened for network/dynamic-code patterns; new components checked for imports and network calls. Binary ecpa-mark.webp is a 64x64 VP8 image (EasyCLIProxyAPI icon, MIT notice added)."
-  },
-  "dependency_review": {
-    "go": "go-sqlite3 v1.14.48->v1.14.53, x/crypto v0.59.0, x/net v0.63.0, x/sync v0.25.0, x/sys v0.50.0, x/text v0.44.0: all go.sum h1 equal sum.golang.org. Reachable-package diffs (cgo build tags) screened: no exec, env, file writes, dials or new URLs. go-sqlite3 C sources equal official SQLite 3.54.1 amalgamation (sqlite.org SHA3 92281c86...) apart from the usual USE_LIBSQLITE3 wrapper.",
-    "web": "package-lock: 66 changed (4 new: @humanfs/types, @isaacs/nonrecursive-glob-match, @vitest/mocker, obug; all dev), 75 removed; every changed entry resolves to registry.npmjs.org with integrity and tarball equal to registry metadata; no new install scripts (only prepare scripts, not run for registry installs). @isaacs/nonrecursive-glob-match 1.1.0 tarball inspected: pure glob matching, no Node built-ins, env or eval. Only runtime dep change: i18next 26.3.4.",
-    "upstream_dockerfile": "upstream adds apk upgrade in runtime; central Dockerfile.keeper does not use it."
+    "commits": 120,
+    "changed_paths": 281,
+    "non_test_paths": 229,
+    "method": "go.mod/go.sum, web/package.json dependencies, web/package-lock.json, upstream Dockerfile and docker-entrypoint.sh unchanged. Go diff and frontend diff screened for URLs, exec, env, file writes, dial, embed, unsafe, eval/Function, HTML injection and fetch; new import endpoint, XLSX parser, subscription billing endpoints and the demo transport gating read."
   },
   "findings": [
-    "HIDE_API_KEY_PLAINTEXT (default false) optionally omits native API key plaintext from the admin settings API.",
-    "Quota probe User-Agent strings updated; same endpoints.",
-    "Frontend RANKING_SERVICE_URL is only an href to the already-reviewed ranking host.",
-    "No new outbound hosts, exec, or credential flows."
+    "New admin-protected POST /usage/events/import for CSV/XLSX: 32MB request cap, XLSX parsed with stdlib archive/zip + encoding/xml under a 128MB uncompressed budget and row/column caps, 200k row limit.",
+    "Subscription billing/expiry tracking and subscription quota analysis endpoints on adminProtected; DB migration adds columns.",
+    "Tiered cache-write pricing (LiteLLM long cache write quotes from the existing pricing source).",
+    "Static demo (web/src/demo, in-memory transport) is only imported when vite mode is demo; the central build uses the default mode and the built dist contains no demo transport.",
+    "No new external hosts, exec or credential flows."
   ],
-  "operator_note": "Set RANKING_ENABLED=false on the Keeper container to hide ranking pages and disable any ranking network access.",
-  "local_build_verification": "Node 26.14 npm ci + vite build and Go 1.27.4 CGO build of ee142df succeeded locally before publishing.",
+  "dependency_review": {
+    "go_modules_changed": 0,
+    "npm_lock_changed": false
+  },
+  "local_verification": "npm ci --ignore-scripts + npm run build (Node 26.15), Go 1.27.5 CGO build of cmd/server, internal/service/test and internal/api/test pass (glibc host).",
   "history": [
     {
       "tag": "v2.2.0",
@@ -90,7 +60,12 @@
       "commit": "9db74cfc380d11064af80cf1626efd6e3d068217",
       "status": "通过",
       "approved_at": "2026-10-31T00:45:25Z"
+    },
+    {
+      "tag": "v2.2.1",
+      "candidate": "ee142df20b04b90d5acf7749e1eff02f932e1113",
+      "status": "通过",
+      "approved_at": "2026-12-05"
     }
-  ],
-  "local_evidence_directory": "/root/upstream-release-review/keeper-v2.2.1/"
+  ]
 }

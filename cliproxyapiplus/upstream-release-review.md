@@ -1,3 +1,23 @@
+# cpa-usage-keeper v2.2.2 静态源码审查
+
+结论：**通过**。固定增量及中央交付边界内未发现恶意代码或恶意依赖证据。
+
+- 基线：v2.2.1 `ee142df20b04b90d5acf7749e1eff02f932e1113`。
+- 候选：[v2.2.2 / b835dc560e3229ae7718e45231f6a900cbb30e15](https://github.com/Willxup/cpa-usage-keeper/commit/b835dc560e3229ae7718e45231f6a900cbb30e15)，正式 release tag 直接指向该 commit。
+- 约 120 个提交、281 个变更路径（229 个非测试）。**依赖未变：** go.mod/go.sum、web/package.json 依赖、package-lock.json、上游 Dockerfile 与 docker-entrypoint.sh 都没有改动。Go 与前端差异按网址、命令执行、环境变量、文件写入、网络连接、eval、HTML 注入、fetch 筛查；新导入接口、XLSX 解析、订阅计费接口、演示模式的引入条件逐段阅读。
+
+## 语义结论
+
+1. **事件导入（新）：** `POST /usage/events/import` 挂在 `adminProtected` 下，需管理员登录；请求上限 32MB，XLSX 用标准库 `archive/zip` + `encoding/xml` 解析，解压总量上限 128MB，另有行列上限。
+2. **订阅计费与额度分析：** 凭据订阅到期、续费记录和额度价值分析，接口都在 `adminProtected` 下；数据库迁移新增列。
+3. **分层缓存写入计价：** 沿用原有的 LiteLLM 价格来源。
+4. **演示站：** `web/src/demo` 的内存传输只在 vite `mode=demo` 时动态引入；中央构建用默认模式，本地构建的 `dist` 中没有演示代码。
+- 没有新的外部主机、命令执行或凭据流向。
+
+本地 Node 26 下 `npm ci --ignore-scripts` 与 `npm run build` 通过，Go 1.27.5 以 CGO 编译 `cmd/server` 通过，service 与 api 测试通过（glibc 环境）。
+
+---
+
 # cpa-usage-keeper v2.2.1 静态源码审查
 
 结论：**通过**。固定增量及中央交付边界内未发现恶意代码或恶意依赖证据。
