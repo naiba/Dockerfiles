@@ -3,7 +3,7 @@ FROM python:3.15-slim-trixie
 LABEL maintainer="奶爸 <hi@nai.ba>"
 
 # Get version on https://github.com/akfamily/akshare
-ENV AK_VERSION=1.20.76
+ENV AK_VERSION=1.20.77
 
 # Install system dependencies for native extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
