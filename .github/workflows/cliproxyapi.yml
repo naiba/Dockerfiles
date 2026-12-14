@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CLIPROXYAPI_REPOSITORY: https://github.com/router-for-me/CLIProxyAPI.git
-      CLIPROXYAPI_COMMIT: 60c4f9a7395c20c140d244740a766158137efbae
+      CLIPROXYAPI_COMMIT: 4481f79016da72643d06e06989b570cef92de95e
       # 内置插件：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/plugins-review.md）
       ANTIGRAVITY_PRIORITY_REPOSITORY: https://github.com/ygq-future/antigravity-priority.git
       ANTIGRAVITY_PRIORITY_TAG: v1.4.4
@@ -30,10 +30,10 @@ jobs:
       CPA_WORKBUDDY_COMMIT: 6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3
       # 内置管理面板：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/management-center-review.md）
       MANAGEMENT_CENTER_REPOSITORY: https://github.com/router-for-me/Cli-Proxy-API-Management-Center.git
-      MANAGEMENT_CENTER_TAG: v1.29.6
-      MANAGEMENT_CENTER_COMMIT: 34951f816c2f55b736616b24c2e8e5e14c7af3d4
+      MANAGEMENT_CENTER_TAG: v1.29.7
+      MANAGEMENT_CENTER_COMMIT: 2f5ab0eda009a91b7658c065f18a9c310cd5c192
       # 官方 release 附件 management.html 的 sha256；源码构建必须与之逐字节一致
-      MANAGEMENT_CENTER_SHA256: d3fdd62f5d33c3fd78fd0d40d14661671789381e67be424bb6280f6b1cc9521f
+      MANAGEMENT_CENTER_SHA256: e10a731639f1beca6c85d5bca84fe3f97f9b239a386218c48583f20d729113ed
     outputs:
       version: ${{ steps.info.outputs.VERSION }}
       panel_version: ${{ steps.info.outputs.PANEL_VERSION }}

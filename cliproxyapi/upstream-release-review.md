@@ -1,13 +1,19 @@
-# CLIProxyAPI v8.1.23 静态源码审查
+# CLIProxyAPI v8.1.25 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.22 `f54522960e1330dbc1f7431bc9c68d0f2ad31972`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/adca872c2b37cf5a211eab1b6142b30540c3bc62/cliproxyapi/review-result.json)。
-- 候选：[v8.1.23 / 60c4f9a7395c20c140d244740a766158137efbae](https://github.com/router-for-me/CLIProxyAPI/commit/60c4f9a7395c20c140d244740a766158137efbae)，官方非 draft/prerelease release，4 个提交。
-- 24 个变更路径，12 个非测试文件、约 310 行差异全部读完：没有新增 URL、命令执行、环境变量、文件写入、网络连接或 cgo。go.mod/go.sum、pluginhost 与插件 ABI 未变。
-- 改动：Vertex 流式输出函数调用参数、按模型覆盖上下文长度；Codex persistent/ultra 模式的模型元数据。
+- 基线：v8.1.23 `60c4f9a7395c20c140d244740a766158137efbae`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/863ca1c755bb91287214684b75d372aa0070caa6/cliproxyapi/review-result.json)。
+- 候选：[v8.1.25 / 4481f79016da72643d06e06989b570cef92de95e](https://github.com/router-for-me/CLIProxyAPI/commit/4481f79016da72643d06e06989b570cef92de95e)，官方非 draft/prerelease release，42 个提交；中间的 v8.1.24 包含在同一增量内。
+- 245 个变更路径（compare 未截断），159 个非测试文件、约 1.7 万行差异，主体是把凭据校验、路由、OAuth 授权和刷新调度搬进 `sdk/auth` 与 `sdk/cliproxy/auth`。
+- **核验方法：** 对两端完整源码树比较非测试 Go 代码里的 URL 字符串，只新增两个，即原有 xAI 与 Devin 浏览器登录的本机回调地址（`127.0.0.1:56121/57121`）改成了常量，没有删除项；命令执行、环境变量、文件写入、网络连接、embed、linkname、unsafe、syscall、监听端口的调用次数前后完全一致。插件宿主的 `auth_callbacks`/`auth_provider` 改动和新增的 gzip 辅助代码逐段阅读。主模块 go.mod/go.sum、插件 ABI 与 cgo 专用文件未变。
 
-本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，相关测试通过。未做扫描。
+## 语义结论
+
+1. **凭据重构：** 请求目标不变，没有新的监听端口或路由。
+2. **Claude gzip（可选，默认关闭）：** 只压缩发往原有 `api.anthropic.com` 的请求体。
+3. **其他：** 可选的 Codex HTTP 转 WebSocket；插件宿主保留显式的 `auth_kind`；新增 Devin 模型、Antigravity Hub 映射 2.40.0、转换器修复。
+
+本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，pluginhost、sdk/auth、凭据调度、管理接口和 executor/helps 测试通过。重构部分没有逐行阅读；未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 
@@ -19,6 +25,6 @@
 
 ## 其他上游
 
-- Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.6（增量审查通过，见 plugins-review.md）。
+- Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.7（增量审查通过，见 plugins-review.md）。
 
 - CPA Usage Keeper 已更新到 v2.2.2（见 [cliproxyapiplus/upstream-release-review.md](../cliproxyapiplus/upstream-release-review.md)）。

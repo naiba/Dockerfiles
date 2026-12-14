@@ -2,6 +2,14 @@
 
 CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库改为在镜像构建时，从固定 SHA 的源码构建面板，放到 `/app/static/management.html`。部署时必须设置 `management.disable-auto-update-panel: true`：面板文件已存在、又关闭了自动更新时，CPA 不会再从网络下载。
 
+## Cli-Proxy-API-Management-Center v1.29.7（增量）
+
+结论：**通过**。
+
+- **来源：** 正式 release `v1.29.7`，tag 直接指向 commit `2f5ab0eda009a91b7658c065f18a9c310cd5c192`。
+- **范围：** 相对 v1.29.6 共 2 个提交、12 个文件；`package.json` 与 `bun.lock` 未变。源码差异全部筛查：系统页改版并加入模型搜索和复制，新增一个内联 SVG；新增的 URL 只是 GitHub 两个仓库与 `help.router-for.me` 的静态链接，原本就有，只是位置变了。没有新的网络调用。
+- **可复现：** 本地 Node 26.15.0 + bun 1.4.5 构建结果 sha256 `e10a731639f1beca6c85d5bca84fe3f97f9b239a386218c48583f20d729113ed`，与 release 附件 digest 逐字节一致，已写入 `MANAGEMENT_CENTER_SHA256`。
+
 ## Cli-Proxy-API-Management-Center v1.29.6（增量）
 
 结论：**通过**。
