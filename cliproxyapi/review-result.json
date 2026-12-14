@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.25",
-  "commit": "4481f79016da72643d06e06989b570cef92de95e",
+  "version": "v8.1.27",
+  "commit": "466d4c96b57575601b078317a09e5ee12a142f54",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.23",
-    "commit": "60c4f9a7395c20c140d244740a766158137efbae",
-    "central_repository_commit": "863ca1c755bb91287214684b75d372aa0070caa6",
-    "review_result_sha256": "429c8910a15a8f91f7908edcc3993c109a503cba0b8f09bf3dc4b9600d48732b"
+    "version": "v8.1.25",
+    "commit": "4481f79016da72643d06e06989b570cef92de95e",
+    "central_repository_commit": "0ff357ace1c39d9e8c1e4b0aed38c6b6bd6c8999",
+    "review_result_sha256": "615a474480136d0abefde7fab4dfb859feb0c4d02e508c273cd2947298fdaf60"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.25",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.27",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "skipped_intermediate": "v8.1.24 (covered by the same increment)"
+    "skipped_intermediate": "v8.1.26 (covered by the same increment)"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
@@ -24,20 +24,20 @@
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
     "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.5 CGO build of 4481f79 (./cmd/server) succeeded; pluginhost, sdk/auth, sdk/cliproxy/auth, sdk/cliproxy/credentials, management handlers and executor/helps tests pass."
+    "local_build_verification": "Local Go 1.27.5 CGO build of 466d4c9 (./cmd/server) succeeded; pluginhost, auth/codex, auth/antigravity, config, sdk/auth, sdk/cliproxy/auth and sdk/cliproxy/credentials tests pass."
   },
   "coverage": {
-    "commits": 42,
-    "changed_paths": 245,
-    "non_test_paths": 159,
-    "production_diff_lines": 16702,
-    "method": "Compare untruncated. Mostly a refactor moving credential, OAuth grant and refresh logic into sdk/auth and sdk/cliproxy/auth. Whole-tree comparison of non-test Go string URLs: only two added, the existing xAI and Devin browser-login localhost callbacks (127.0.0.1:56121/57121) now named as constants; none removed. Whole-tree counts of exec, env, file-write, dial, embed, linkname, unsafe, syscall, net.Listen and Serve calls are identical before and after. pluginhost auth_callbacks/auth_provider changes read; new gzip helper read. main go.mod/go.sum, plugin ABI and cgo-only pluginhost files unchanged."
+    "commits": 11,
+    "changed_paths": 108,
+    "non_test_paths": 65,
+    "production_diff_lines": 3571,
+    "method": "Compare untruncated. Whole-tree comparison of non-test Go string URLs: none added or removed. Sensitive-call counts: os.Getenv 24 -> 21, syscall 62 -> 64 (Stat and Syncfs in the Codex refresh journal); all other categories unchanged. Codex refresh journal sync, new Cloud Code probe helper, server_routes additions and management secret config handling read. main go.mod/go.sum, pluginhost and plugin ABI unchanged."
   },
   "semantic_findings": [
-    "Credential validation, routing, OAuth grants and refresh scheduling moved into sdk/auth and sdk/cliproxy/auth; same endpoints and no new listeners or routes.",
-    "Opt-in gzip compression of Claude request bodies to the existing api.anthropic.com endpoint (config upstream-request-compression, off by default).",
-    "Opt-in Codex HTTP-to-WebSocket conversion; pluginhost preserves explicit auth_kind when finalizing plugin credentials.",
-    "New Devin models, Antigravity Hub map 2.40.0, translator fixes: state and payload logic."
+    "Codex refresh journal falls back to syncfs on the same filesystem when an ancestor directory is execute-only.",
+    "SDK exposes Antigravity Cloud Code probe helpers; default endpoint stays the daily Antigravity endpoint and other base URLs come only from the SDK caller.",
+    "Config: plaintext management secret checks rewritten so secrets that look like YAML keys or comments are accepted; server_routes adds model capability helpers only, no new routes.",
+    "Bare Gemini family IDs with thinkingLevel routing, Claude prompt-cache and Devin error mapping fixes: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -65,9 +65,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/cpa-src (checkout of 4481f79)",
+  "local_evidence_directory": "/root/cpa-src (checkout of 466d4c9)",
   "limitations": [
-    "Large refactor: verified by whole-tree URL and sensitive-call comparison plus reading pluginhost and new helpers; refactored lines were not read one by one.",
+    "Verified by whole-tree URL and sensitive-call comparison plus reading the changed sensitive files; refactored lines were not read one by one.",
     "Only selected package tests run locally; no scanning."
   ]
 }

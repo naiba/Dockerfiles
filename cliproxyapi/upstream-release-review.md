@@ -1,19 +1,19 @@
-# CLIProxyAPI v8.1.25 静态源码审查
+# CLIProxyAPI v8.1.27 静态源码审查
 
 结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
 
-- 基线：v8.1.23 `60c4f9a7395c20c140d244740a766158137efbae`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/863ca1c755bb91287214684b75d372aa0070caa6/cliproxyapi/review-result.json)。
-- 候选：[v8.1.25 / 4481f79016da72643d06e06989b570cef92de95e](https://github.com/router-for-me/CLIProxyAPI/commit/4481f79016da72643d06e06989b570cef92de95e)，官方非 draft/prerelease release，42 个提交；中间的 v8.1.24 包含在同一增量内。
-- 245 个变更路径（compare 未截断），159 个非测试文件、约 1.7 万行差异，主体是把凭据校验、路由、OAuth 授权和刷新调度搬进 `sdk/auth` 与 `sdk/cliproxy/auth`。
-- **核验方法：** 对两端完整源码树比较非测试 Go 代码里的 URL 字符串，只新增两个，即原有 xAI 与 Devin 浏览器登录的本机回调地址（`127.0.0.1:56121/57121`）改成了常量，没有删除项；命令执行、环境变量、文件写入、网络连接、embed、linkname、unsafe、syscall、监听端口的调用次数前后完全一致。插件宿主的 `auth_callbacks`/`auth_provider` 改动和新增的 gzip 辅助代码逐段阅读。主模块 go.mod/go.sum、插件 ABI 与 cgo 专用文件未变。
+- 基线：v8.1.25 `4481f79016da72643d06e06989b570cef92de95e`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/0ff357ace1c39d9e8c1e4b0aed38c6b6bd6c8999/cliproxyapi/review-result.json)。
+- 候选：[v8.1.27 / 466d4c96b57575601b078317a09e5ee12a142f54](https://github.com/router-for-me/CLIProxyAPI/commit/466d4c96b57575601b078317a09e5ee12a142f54)，官方非 draft/prerelease release，11 个提交；中间的 v8.1.26 包含在同一增量内。
+- 108 个变更路径（compare 未截断），65 个非测试文件、约 3.6k 行差异。**核验方法：** 两端完整源码树的非测试 Go 代码 URL 字符串没有增减；敏感调用次数中 `os.Getenv` 由 24 降到 21，`syscall` 由 62 增到 64（Codex 刷新日志的 `Stat` 与 `Syncfs`），其余类别不变。Codex 刷新日志同步、新的 Cloud Code 探测辅助、`server_routes` 新增部分和管理密钥配置处理逐段阅读。主模块 go.mod/go.sum、pluginhost 与插件 ABI 未变。
 
 ## 语义结论
 
-1. **凭据重构：** 请求目标不变，没有新的监听端口或路由。
-2. **Claude gzip（可选，默认关闭）：** 只压缩发往原有 `api.anthropic.com` 的请求体。
-3. **其他：** 可选的 Codex HTTP 转 WebSocket；插件宿主保留显式的 `auth_kind`；新增 Devin 模型、Antigravity Hub 映射 2.40.0、转换器修复。
+1. **Codex 刷新日志：** 上级目录只有执行权限时，改用同一文件系统上的 `syncfs` 落盘。
+2. **SDK 探测辅助：** 默认仍发往原有的 Antigravity daily 端点，其他 base URL 只能由 SDK 调用方传入。
+3. **配置：** 明文管理密钥的检查重写，长得像 YAML 键或注释的密钥不再被误拒；`server_routes` 只加了模型能力判断函数，没有新路由。
+4. **其他：** Gemini 裸模型 ID 按 thinkingLevel 路由、Claude 提示缓存与 Devin 错误映射修复：状态和载荷逻辑。
 
-本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，pluginhost、sdk/auth、凭据调度、管理接口和 executor/helps 测试通过。重构部分没有逐行阅读；未做扫描。
+本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，相关 7 个包测试通过。未做扫描。
 
 ## 构建边界：CGO + glibc，内置插件
 
