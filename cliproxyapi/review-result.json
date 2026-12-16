@@ -1,21 +1,20 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.27",
-  "commit": "466d4c96b57575601b078317a09e5ee12a142f54",
+  "version": "v8.1.28",
+  "commit": "d5c7cba2180ac9229ddaea93450df8fa7dd7f159",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.25",
-    "commit": "4481f79016da72643d06e06989b570cef92de95e",
-    "central_repository_commit": "0ff357ace1c39d9e8c1e4b0aed38c6b6bd6c8999",
-    "review_result_sha256": "615a474480136d0abefde7fab4dfb859feb0c4d02e508c273cd2947298fdaf60"
+    "version": "v8.1.27",
+    "commit": "466d4c96b57575601b078317a09e5ee12a142f54",
+    "central_repository_commit": "01d7a50b3c64457c973177a5954dd943ed11555d",
+    "review_result_sha256": "88019600f7abe3e38bafcd20b7fd309cd6d72e6ede58260546f64fb76ceea95e"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.27",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.28",
     "ref_type": "commit",
     "draft": false,
-    "prerelease": false,
-    "skipped_intermediate": "v8.1.26 (covered by the same increment)"
+    "prerelease": false
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1)",
@@ -24,20 +23,19 @@
     "cgo_boundary_delta": "With cgo the build adds internal/pluginhost host_callbacks_unix.go, loader_unix.go, shadow.go, shadow_unix.go, support_cgo.go and drops loader_unsupported.go, support_nocgo.go; dependency package set is unchanged (cgo vs non-cgo reachability compared over 99 modules / 551 packages).",
     "cgo_review": "All five files read in full: dlopen of operator-installed plugin .so files, a self re-exec (os.Executable with CLIPROXY_PLUGIN_DLOPEN_PROBE env) to preflight dlopen in a child, C host-callback bridge into the existing host API, and shadow copies under $TMPDIR/cliproxy-pluginhost or <plugins>/.shadow with prefix-scoped cleanup. No network, external commands or hidden downloads. Conclusion: 通过. v8.1.18: cgo-only pluginhost files unchanged.",
     "libc": "Plugin-store Linux artifacts (sampled tom2almighty/cpa-usage-stats v0.10.3 and router-for-me/cpa-plugin-jshandler v1.1.0, linux/arm64) need libc.so.6 GLIBC_2.34, so the variant is glibc-based.",
-    "local_build_verification": "Local Go 1.27.5 CGO build of 466d4c9 (./cmd/server) succeeded; pluginhost, auth/codex, auth/antigravity, config, sdk/auth, sdk/cliproxy/auth and sdk/cliproxy/credentials tests pass."
+    "local_build_verification": "Local Go 1.27.5 CGO build of d5c7cba (./cmd/server) succeeded; pluginhost, sdk/cliproxy/auth, sdk/cliproxy/modelcatalog, executor/helps and registry tests pass."
   },
   "coverage": {
     "commits": 11,
-    "changed_paths": 108,
-    "non_test_paths": 65,
-    "production_diff_lines": 3571,
-    "method": "Compare untruncated. Whole-tree comparison of non-test Go string URLs: none added or removed. Sensitive-call counts: os.Getenv 24 -> 21, syscall 62 -> 64 (Stat and Syncfs in the Codex refresh journal); all other categories unchanged. Codex refresh journal sync, new Cloud Code probe helper, server_routes additions and management secret config handling read. main go.mod/go.sum, pluginhost and plugin ABI unchanged."
+    "changed_paths": 57,
+    "non_test_paths": 34,
+    "production_diff_lines": 2271,
+    "method": "Compare untruncated. Whole-tree comparison of non-test Go string URLs: none added or removed. Sensitive-call counts (exec, env, file-write, dial, listen, serve, embed, linkname, unsafe, syscall) identical. service_plugins and Google Ultra quota changes read. main go.mod/go.sum, pluginhost and plugin ABI unchanged."
   },
   "semantic_findings": [
-    "Codex refresh journal falls back to syncfs on the same filesystem when an ancestor directory is execute-only.",
-    "SDK exposes Antigravity Cloud Code probe helpers; default endpoint stays the daily Antigravity endpoint and other base URLs come only from the SDK caller.",
-    "Config: plaintext management secret checks rewritten so secrets that look like YAML keys or comments are accepted; server_routes adds model capability helpers only, no new routes.",
-    "Bare Gemini family IDs with thinkingLevel routing, Claude prompt-cache and Devin error mapping fixes: state and payload logic."
+    "Google Ultra monthly quota exhaustion applies a credential-wide cooldown; quota parsing helper added.",
+    "Codex effort updates read from the client model catalog (new sdk/cliproxy/modelcatalog); catalog refresh serialized in service_plugins.",
+    "Standby OAuth refresh during active traffic, tool-result images relayed to user messages, Gemini usage metadata and websocket transcript copy fixes: state and payload logic."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -65,9 +63,9 @@
       "conclusion": "无新版"
     }
   ],
-  "local_evidence_directory": "/root/cpa-src (checkout of 466d4c9)",
+  "local_evidence_directory": "/root/cpa-src (checkout of d5c7cba)",
   "limitations": [
-    "Verified by whole-tree URL and sensitive-call comparison plus reading the changed sensitive files; refactored lines were not read one by one.",
+    "Verified by whole-tree URL and sensitive-call comparison plus reading changed sensitive files; other lines not read one by one.",
     "Only selected package tests run locally; no scanning."
   ]
 }

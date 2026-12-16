@@ -2,6 +2,15 @@
 
 CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库改为在镜像构建时，从固定 SHA 的源码构建面板，放到 `/app/static/management.html`。部署时必须设置 `management.disable-auto-update-panel: true`：面板文件已存在、又关闭了自动更新时，CPA 不会再从网络下载。
 
+## Cli-Proxy-API-Management-Center v1.29.8（增量）
+
+结论：**通过**。
+
+- **来源：** 正式 release `v1.29.8`，tag 直接指向 commit `dab02725b6e834b3a4a7235e40255c24fffc3550`。
+- **范围：** 相对 v1.29.7 共 3 个提交、27 个文件；`package.json` 与 `bun.lock` 未变。源码差异全部筛查。
+- **改动：** 新增赞助商快捷配置 ModelGo（`api.modelgo.ai`，带推广链接），写法与已有赞助商预设相同，只在用户自己添加该服务商时填入地址，不做用量检查；Google Ultra 额度查询改用账号级的 `v1alpha:getUsagePerUserQuota`，仍经 CPA 的 api-call 代理。没有新的直接网络调用。
+- **可复现：** 本地 Node 26.15.0 + bun 1.4.5 构建结果 sha256 `23a5c358055c0b9b7b1e80111d9e41c12de9aaa6017de4d0ecbccfb5c8ba8a56`，与 release 附件 digest 逐字节一致，已写入 `MANAGEMENT_CENTER_SHA256`。
+
 ## Cli-Proxy-API-Management-Center v1.29.7（增量）
 
 结论：**通过**。

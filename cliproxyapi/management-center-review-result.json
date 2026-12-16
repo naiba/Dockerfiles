@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "repository": "router-for-me/Cli-Proxy-API-Management-Center",
-  "tag": "v1.29.7",
-  "commit": "2f5ab0eda009a91b7658c065f18a9c310cd5c192",
+  "tag": "v1.29.8",
+  "commit": "dab02725b6e834b3a4a7235e40255c24fffc3550",
   "ref_type": "commit",
   "conclusion": "通过",
-  "approved_at": "2026-12-14",
+  "approved_at": "2026-12-16",
   "build": "node:26-trixie-slim with bun from oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build (vite on Node); sha256sum -c against MANAGEMENT_CENTER_SHA256; dist/index.html -> /app/static/management.html",
   "reproducible": {
-    "sha256": "e10a731639f1beca6c85d5bca84fe3f97f9b239a386218c48583f20d729113ed",
+    "sha256": "23a5c358055c0b9b7b1e80111d9e41c12de9aaa6017de4d0ecbccfb5c8ba8a56",
     "equals_release_asset_digest": true,
     "local_toolchain": "Node 26.15.0 + bun 1.4.5",
     "ci_gate": "Dockerfile fails unless the build equals the release asset digest",
@@ -37,7 +37,7 @@
     "install_scripts_executed": false
   },
   "deployment_requirement": "management.disable-auto-update-panel: true",
-  "local_evidence_directory": "/root/management-center-build-v1.29.7 (worktree of 2f5ab0e)",
+  "local_evidence_directory": "/root/management-center-build-v1.29.8 (worktree of dab0272)",
   "limitations": [
     "Static review only; dependencies not code-reviewed.",
     "72 lock entries without integrity rely on npm version immutability."
@@ -56,18 +56,25 @@
       "sha256": "d3fdd62f5d33c3fd78fd0d40d14661671789381e67be424bb6280f6b1cc9521f",
       "conclusion": "通过",
       "approved_at": "2026-12-10"
+    },
+    {
+      "tag": "v1.29.7",
+      "commit": "2f5ab0eda009a91b7658c065f18a9c310cd5c192",
+      "sha256": "e10a731639f1beca6c85d5bca84fe3f97f9b239a386218c48583f20d729113ed",
+      "conclusion": "通过",
+      "approved_at": "2026-12-14"
     }
   ],
   "increment": {
-    "base": "34951f816c2f55b736616b24c2e8e5e14c7af3d4",
-    "commits": 2,
-    "files": 12,
+    "base": "2f5ab0eda009a91b7658c065f18a9c310cd5c192",
+    "commits": 3,
+    "files": 27,
     "package_json_and_bun_lock_changed": false,
-    "method": "full src diff screened for URLs, fetch/XHR, eval/Function, HTML injection, postMessage, dynamic import, WebSocket",
+    "method": "full src diff screened for URLs, fetch/XHR, eval/Function, HTML injection, postMessage, dynamic import, WebSocket, storage; new sponsor preset and Google Ultra quota change read",
     "findings": [
-      "System page layout rework with model search and copy; new inline SVG asset.",
-      "Added URLs are static href links to the two router-for-me GitHub repos and help.router-for.me, which existed before and moved in the markup.",
-      "No new network calls; dependencies unchanged."
+      "New sponsor quick-fill preset ModelGo (api.modelgo.ai, affiliate link) built like the existing sponsor presets; it only fills base URLs into provider config the user adds, usage check disabled.",
+      "Google Ultra quota lookup now calls the account-level v1alpha:getUsagePerUserQuota through the CPA api-call proxy.",
+      "No new direct network calls; dependencies unchanged."
     ]
   }
 }
