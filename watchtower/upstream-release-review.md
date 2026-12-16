@@ -1,3 +1,19 @@
+# Watchtower v1.25.1 中央交付增量审查
+
+**结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**
+
+基线 v1.25.0 `5dedd4170f98e98ca0a0ecd08af9a721aa83a4e3` → 候选 v1.25.1 `1293c2992939d07eb1ea4c14b5044da97784753e`。正式 release 非 draft/prerelease，annotated tag 对象 `92df85284dc8452db087bf983ea6348cd10a749d` 解引用到候选完整 SHA。
+
+- 127 个提交、128 个变更路径。`go list -deps` 从 `main` 重算可达性（linux amd64/arm64、CGO=0、`timetzdata`）：98 个包全部在 `cmd/ internal/` 内，COPY 白名单不变；可达变更文件 39 个、约 2.5k 行差异全量筛查。
+- **Registry 认证与重定向（逐段阅读并与 v1.25.0 对比）：** 挑战请求的重定向改为记录协议加主机；挑战离开 registry 主机或从 HTTPS 降级为 HTTP 时仍拒绝 Basic 认证；Bearer 凭据处理与旧版逐行一致；manifest 请求和旧版一样发往挑战重定向后的主机，现在保留其协议，镜像源被重定向回 registry 时继续使用镜像源。没有新的凭据流向。
+- **其他：** 每次扫描使用独立的 registry 会话；拉取被拒时报告错误而不是当作已是最新；识别本地构建的镜像；生命周期钩子只设 GID 时保留容器用户；Compose 重建后重新绑定依赖容器。没有新 URL、进程执行、文件写入、Docker 权限或挂载变化。
+- **依赖：** 中央构建可达的模块中 39 个升级，新增 go-openapi 官方的 `core/json` 与 `go-yaml`（proxy Origin 指向 go-openapi 的 GitHub tag），无移除；`go mod verify` 全部通过。逐模块对比可达包的非测试源码差异：命中只有 compress 解码器与 gofiber/schema 反射中的 unsafe、moby/sys 的 Windows 专用文件，以及 fsutil 为避免跟随符号链接加上的 `O_EXCL`。两个新模块全量筛查：`os.WriteFile` 只在不可达的代码生成工具里，`init()` 只填关键字表。
+- `go 1.27.5` 未变，builder 摘要与 COPY 白名单不变，仅更新版本与源码 pin；批准门禁已重算散列。本地用 go1.27.5 按中央参数交叉编译 amd64/arm64 通过，`internal/registry/...` 测试通过。
+
+[增量证据](incremental-review-evidence.json)；[批准门禁](review-approval.json)。依赖差异只做模式筛查；未做扫描。不部署或重启服务。以下为历史记录。
+
+---
+
 # Watchtower v1.25.0 中央交付增量审查
 
 **结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**

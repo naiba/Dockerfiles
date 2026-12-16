@@ -1,15 +1,15 @@
 {
   "conclusion": "通过",
-  "upstream_commit": "5dedd4170f98e98ca0a0ecd08af9a721aa83a4e3",
-  "upstream_version": "v1.25.0",
+  "upstream_commit": "1293c2992939d07eb1ea4c14b5044da97784753e",
+  "upstream_version": "v1.25.1",
   "scope": "已批准中央源码白名单、固定 Go builder 与 scratch 运行边界内的静态恶意行为增量审查",
   "whole_upstream_release_approved": false,
   "build_files_sha256": {
-    "watchtower/Dockerfile": "7cac6d78a2c1be065d71a09643dd706c4cbff9913dde8d15b106f58768b2e1eb",
-    ".github/workflows/watchtower.yml": "1f8bb2d143fc71531800eb0309cf49286703e6f428a81ee0594236516acde459"
+    "watchtower/Dockerfile": "3eea669362aae0f1143487f6b7e8a6904148e9f948ba6ce762847b4dba324baf",
+    ".github/workflows/watchtower.yml": "d7aa94bbf89348660cf3f0e9cbd68fab17f057ac38ee805b22ab8f28de3242cc"
   },
   "incremental_evidence": {
     "path": "watchtower/incremental-review-evidence.json",
-    "sha256": "2283376053fbb6b872f9aa4091b2ed3b8511b0e06486dfcfecdb2b8d156611b8"
+    "sha256": "dbe608b5905c2a8a3eeee77e48efe74e45b79f1005f0085c4f1dd0eea582277e"
   }
 }
