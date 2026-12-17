@@ -2,3 +2,6 @@
 /php-docker-allinone/mysql-data/*
 /php-docker-allinone/filebrowser-data/filebrowser.db
 !/php-docker-allinone/www-data/sites/.gitkeep
+
+# Keep private agent memory out of source control.
+.cloudcode/
