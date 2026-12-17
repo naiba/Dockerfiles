@@ -1,24 +1,17 @@
-# CLIProxyAPI v8.1.28 静态源码审查
+# CLIProxyAPI v8.1.29 静态源码审查
 
-结论：**通过**。已批准中央构建与运行边界内，本轮静态增量未发现恶意代码或恶意依赖证据。
+**通过**。在中央镜像构建与运行范围内，未发现本次增量引入恶意代码或恶意依赖的证据。
 
-- 基线：v8.1.27 `466d4c96b57575601b078317a09e5ee12a142f54`；[已提交批准报告](https://github.com/naiba/Dockerfiles/blob/01d7a50b3c64457c973177a5954dd943ed11555d/cliproxyapi/review-result.json)。
-- 候选：[v8.1.28 / d5c7cba2180ac9229ddaea93450df8fa7dd7f159](https://github.com/router-for-me/CLIProxyAPI/commit/d5c7cba2180ac9229ddaea93450df8fa7dd7f159)，官方非 draft/prerelease release，11 个提交。
-- 57 个变更路径（compare 未截断），34 个非测试文件、约 2.3k 行差异。**核验方法：** 两端完整源码树的非测试 Go 代码 URL 字符串没有增减，命令执行、环境变量、文件写入、网络连接、监听、embed、linkname、unsafe、syscall 的调用次数前后一致；`service_plugins` 与 Google Ultra 额度改动逐段阅读。主模块 go.mod/go.sum、pluginhost 与插件 ABI 未变。
-- 改动：Google Ultra 月度额度用尽时整个凭据冷却；Codex 推理强度改从客户端模型目录读取（新增 `sdk/cliproxy/modelcatalog`），目录刷新加锁串行；活跃流量期间的备用 OAuth 刷新、工具结果图片转给用户消息、Gemini 用量元数据等修复。
+[已批准的 v8.1.28](https://github.com/naiba/Dockerfiles/blob/569f3819a75c33bde02cd22ed2905f99b051c869/cliproxyapi/review-result.json) 固定到 `d5c7cba2180ac9229ddaea93450df8fa7dd7f159`。[正式版 v8.1.29](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.29) 的标签直接指向 [`be4991ff33d6b4b9ece4d0f0016dded894f1a551`](https://github.com/router-for-me/CLIProxyAPI/commit/be4991ff33d6b4b9ece4d0f0016dded894f1a551)。以下路径和行号均对应此提交。
 
-本地用 Go 1.27.5 以 CGO 编译 `./cmd/server` 通过，相关 5 个包测试通过。未做扫描。
+两端完整 Git 树与 [GitHub compare](https://github.com/router-for-me/CLIProxyAPI/compare/d5c7cba2180ac9229ddaea93450df8fa7dd7f159...be4991ff33d6b4b9ece4d0f0016dded894f1a551) 的 110 个路径一致，共 18 个提交。74 个非测试文件新增 5,184 行、删除 424 行。已核对非测试补丁行数，阅读 Go 和配置增量并检查文档及 SVG 结构。compare 省略的 `session_binding_advisor_test.go` 已通过 Git 树核对，未纳入生产代码审查。主模块 `go.mod`、`go.sum` 未变，新增第三方导入沿用现有包。
 
-## 构建边界：CGO + glibc，内置插件
+## 数据流与权限
 
-2026-12-05 起去掉 Alpine 静态版，`:latest` 由 `cliproxyapi/Dockerfile` 以 `CGO_ENABLED=1` 在 `golang:1.27-trixie` 上构建，运行于 `debian:trixie-slim`（glibc），并内置从源码编译的插件（审查见 [plugins-review.md](plugins-review.md)）。
+- **视频处理默认关闭**（`config.example.yaml:1452`）。启用后，`internal/api/server_routes.go:70–79` 在鉴权组注册文件接口。`internal/codexvideo/files.go:130,448,468` 按调用者和提供方隔离内存中的 MP4，默认保留 15 分钟。删除本地文件不会删除已经发送到上游的数据。
+- `sdk/api/handlers/openai/codex_video.go:36` 和 `sdk/cliproxy/auth/types.go:1198` 限定本地 Codex OAuth，不接受自定义地址、API Key 或 Home 路由。`internal/runtime/executor/codex_executor_execute.go:286–316` 在上传前核对主机、令牌和账号。`internal/codexvideo/remote.go:30,87,155,304,365` 将文件创建、确认及取帧请求发至 `chatgpt.com`，仅向 `.blob.core.windows.net` 或 `.oaiusercontent.com` 子域的 HTTPS 签名地址 PUT 视频，过滤认证头和 Cookie，禁止跟随重定向。`turn.go:141` 限制最多四次取帧，不执行模型提供的命令。
+- **管理接口**沿用 `internal/api/server_management_v8.go:20–27,84` 的管理鉴权。`internal/api/handlers/management/config_v8.go:47` 的 `raw=true` 可返回含敏感值的原始 YAML，并设置 `no-store`。`internal/pluginhost/management.go:488` 校验路由归属、保留路径、插件状态、实例代次及可选摘要。指定插件收到查询参数、正文和去除代次与摘要后的请求头，仍需信任已启用插件。
+- **插件与会话**。`internal/pluginhost/loader_unix.go:335` 和 `shadow.go:65` 传递本地加载副本的 SHA-256，沿用原有加载及回退路径。`sdk/pluginabi/types.go:60` 将 schema 从 13 升至 15。`internal/pluginhost/scheduler.go:536,641` 与 `sdk/cliproxy/auth/selector.go:2550` 仅向主动声明能力的插件提供候选 ID、提供方和优先级，隔离请求上下文值，对推荐结果做候选校验。绑定结果只通知原插件实例。
+- `internal/config/sdk_config.go:193` 的额外客户端标识参与 Codex 凭据选择和工具适配。`internal/home/client.go:2156` 附近调整已有 Redis 连接的心跳和恢复。模型描述、搜索能力标记及赞助商文档未增加运行时外联地址。
 
-- **边界变化：** 对比开启与关闭 CGO 时可达的源码，只多出 `internal/pluginhost` 的 5 个文件（去掉 2 个 nocgo 替身），依赖包集合不变。
-- **审查：** 5 个文件全部读完，结论**通过**。内容是：dlopen 加载插件；加载前用子进程重新执行自身做预检；C 回调桥接到已有的主机 API；插件影子副本放在临时目录或 `<plugins>/.shadow`，清理只删自身前缀的文件。没有网络访问、外部命令或隐藏下载。
-- 插件商店的 Linux 产物都链接 glibc（抽查 2 个，均要求 GLIBC_2.34），所以运行时必须用 glibc。
-
-## 其他上游
-
-- Watchtower（v1.24.3）：**无新版**。cpa-workbuddy 已更新到 v0.1.8、antigravity-priority 已更新到 v1.4.4、管理面板已更新到 v1.29.8（增量审查通过，见 plugins-review.md）。
-
-- CPA Usage Keeper 已更新到 v2.2.2（见 [cliproxyapiplus/upstream-release-review.md](../cliproxyapiplus/upstream-release-review.md)）。
+中央镜像继续以 CGO 在 Debian trixie 构建并运行，沿用已批准的[内置插件](plugins-review.md)与[管理面板](management-center-review.md)。静态审查后使用 Go 1.27.5 本地编译 linux/arm64 的 `./cmd/server` 并核对产物版本信息。未运行上游测试、服务或视频请求，未核验外部发布二进制。完整版本与摘要见[审查记录](review-result.json)。
