@@ -1,7 +1,7 @@
 # Proposed central build only; not executed during the static review.
 # The build runner is native linux/amd64. No upstream workflow or installer is used.
 ARG SOURCE_DATE_EPOCH=0
-FROM --platform=linux/amd64 docker.io/library/golang@sha256:8880bf9b77fb0f31eaf36b526f5a11eeaa808318e3d54468af6ec8771f2229fb AS compiler
+FROM --platform=linux/amd64 docker.io/library/golang@sha256:bb0124fdd77229d64a02467c0767f5b4f5909e3a16698c50044e5c9c972eddc5 AS compiler
 
 ARG TARGETARCH
 ENV GOTOOLCHAIN=local \

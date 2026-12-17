@@ -1,3 +1,13 @@
+# Watchtower v1.25.1 构建镜像更新
+
+**通过**。沿用[已批准的 v1.25.1 源码与依赖审查](https://github.com/naiba/Dockerfiles/blob/569f3819a75c33bde02cd22ed2905f99b051c869/watchtower/incremental-review-evidence.json)，上游仍为 `1293c2992939d07eb1ea4c14b5044da97784753e`。
+
+核验 Docker Hub 官方 `golang:1.27.5-alpine3.25` 的 linux/amd64 清单及配置摘要。根文件系统从 Alpine 3.25.0 更新至 3.25.1，固定清单改为 `sha256:bb0124fdd77229d64a02467c0767f5b4f5909e3a16698c50044e5c9c972eddc5`。[构建配方](https://github.com/docker-library/golang/tree/6a281cfd65917e30ce60ab1398cf98e1e661c124/1.27/alpine3.25) 和 Go SDK 层未变。最终 scratch 镜像仍只复制程序与 CA 证书。
+
+本地使用 Go 1.27.5 按中央参数交叉编译 linux/amd64、linux/arm64 均通过。未执行产物，未逐层审查基础系统源码。新旧摘要和批准记录见[增量证据](incremental-review-evidence.json)与[构建门禁](review-approval.json)。
+
+---
+
 # Watchtower v1.25.1 中央交付增量审查
 
 **结论：通过，仅限中央构建白名单、固定 Go builder 与 scratch 运行边界。**

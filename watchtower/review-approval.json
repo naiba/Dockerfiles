@@ -5,11 +5,11 @@
   "scope": "已批准中央源码白名单、固定 Go builder 与 scratch 运行边界内的静态恶意行为增量审查",
   "whole_upstream_release_approved": false,
   "build_files_sha256": {
-    "watchtower/Dockerfile": "3eea669362aae0f1143487f6b7e8a6904148e9f948ba6ce762847b4dba324baf",
+    "watchtower/Dockerfile": "54c5903f1d0e4cef4705d9ba1d643b31bb0e737eca2ceab40c4311a99df41c99",
     ".github/workflows/watchtower.yml": "d7aa94bbf89348660cf3f0e9cbd68fab17f057ac38ee805b22ab8f28de3242cc"
   },
   "incremental_evidence": {
     "path": "watchtower/incremental-review-evidence.json",
-    "sha256": "dbe608b5905c2a8a3eeee77e48efe74e45b79f1005f0085c4f1dd0eea582277e"
+    "sha256": "bcce71545ea01e583ceb90145c841cae692aea89f251df5ec8fbd3b22272fe37"
   }
 }
