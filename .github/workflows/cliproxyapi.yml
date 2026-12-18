@@ -30,8 +30,8 @@ jobs:
       ANTIGRAVITY_PRIORITY_TAG: v1.4.4
       ANTIGRAVITY_PRIORITY_COMMIT: 1492c375b6bf2480d5f70a3452636e64e2f9194f
       CPA_WORKBUDDY_REPOSITORY: https://github.com/ygq-future/cpa-workbuddy.git
-      CPA_WORKBUDDY_TAG: v0.1.8
-      CPA_WORKBUDDY_COMMIT: 6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3
+      CPA_WORKBUDDY_TAG: v0.1.9
+      CPA_WORKBUDDY_COMMIT: 2c159823a9c0687b9d59ca540b201cabc857f4f8
       # 内置管理面板：固定到已审查的正式版完整 SHA（审查记录见 cliproxyapi/management-center-review.md）
       MANAGEMENT_CENTER_REPOSITORY: https://github.com/router-for-me/Cli-Proxy-API-Management-Center.git
       MANAGEMENT_CENTER_TAG: v1.29.8

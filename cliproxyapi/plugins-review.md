@@ -45,6 +45,16 @@
 2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
 3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
 
+## cpa-workbuddy v0.1.9（增量）
+
+**通过**。[正式版 v0.1.9](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.1.9) 的轻量标签指向 `2c159823a9c0687b9d59ca540b201cabc857f4f8`。对照[已批准的 v0.1.8](https://github.com/naiba/Dockerfiles/blob/6f59fa7bc606e837db65074401c7c8ed50bcc64d/cliproxyapi/plugins-review-result.json) 与候选版的完整 Git 树核对了[全部差异](https://github.com/ygq-future/cpa-workbuddy/compare/6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3...2c159823a9c0687b9d59ca540b201cabc857f4f8)。共 8 个提交、24 个文件，已阅读 16 个非测试文件的增量。`go.mod` 和 `go.sum` 未变。
+
+- `internal/workbuddy/models.go:124–126,203–209,229` 和 `panel.go:448–453,501–519` 保留完整模型快照，仍经 `AuthUpdate` 或 `host.auth.save` 保存到原账号。模型发现和面板列表默认隐藏 `auto`、`default-model` 和 `max-model`。
+- `assets/panel.html:3619,5042,5147` 通过原有同源设置接口提交 `exclude_auto_models`。`panel.go:261–269` 和 `config.go:198–214,237–269` 复用现有配置文件写入流程。
+- `effort_map.go:15,143,237,337,382` 根据账号模型目录在内存中调整推理强度。`chat_request.go:185` 和 `messages_request.go:55` 仍使用原站点和请求头。未发现新增外联目标、凭据外传或命令执行。
+
+上游 CI 和发布脚本不进入中央镜像。审查后用 Go 1.27.5 在 linux/arm64 编译 `./cmd/cpa-workbuddy`，核对了动态库入口 `cliproxy_plugin_init`、嵌入的版本和面板。未运行上游测试或加载插件。
+
 ## cpa-workbuddy v0.1.8（增量）
 
 结论：**通过**。

@@ -59,11 +59,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.1.8",
-      "commit": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
+      "tag": "v0.1.9",
+      "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
       "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-08",
+      "approved_at": "2026-12-18",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -92,25 +92,35 @@
           "commit": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
           "conclusion": "通过",
           "approved_at": "2026-12-07"
+        },
+        {
+          "tag": "v0.1.8",
+          "commit": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
+          "conclusion": "通过",
+          "approved_at": "2026-12-08"
         }
       ],
       "increment": {
-        "base": "7b46975726d9e7e67a84025ddcb664f9d1b2533e",
-        "files": 17,
-        "commits": 9,
+        "base": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
+        "tree": "3711989aec3b105734b411544b793f1dbdc6e642",
+        "files": 24,
+        "commits": 8,
+        "non_test_files": 16,
+        "non_test_additions": 568,
+        "non_test_deletions": 161,
         "go_mod_sum_changed": false,
-        "method": "all non-test Go changes line-read; panel.html additions screened (one config toggle); cmd/project is a release tool outside the c-shared build",
+        "method": "Matched complete Git trees to the compare file list and read all non-test changes. Verified Git blob IDs of the plugin build inputs.",
         "findings": [
-          "Smart model aggregation and free-first routing over the stored model snapshot (pure ID mapping).",
-          "Model discovery proactively renews near-expiry tokens and retries once after 401, using the existing /v2/plugin/auth/token/refresh endpoint via host callback.",
-          "auto model excluded on the international site too.",
-          "No new hosts, file, exec or credential flows."
+          "Full model snapshots use the existing AuthUpdate and host.auth.save paths. Model discovery and the panel filter auto, default-model and max-model by default.",
+          "The panel saves exclude_auto_models through the same-origin settings endpoint. No new external resources.",
+          "Chat, Messages and translated requests map reasoning effort in memory using the selected account catalog. Request destinations and credential handling are unchanged.",
+          "No new file destinations or command execution. Upstream CI and release jobs are outside the central build."
         ],
-        "local_verification": "Go 1.27.4 c-shared build of ./cmd/cpa-workbuddy OK; internal/plugin and internal/workbuddy tests pass (cmd/project release-packaging tests fail locally on both v0.1.7 and v0.1.8)."
+        "local_verification": "Go 1.27.5 linux/arm64 c-shared build of ./cmd/cpa-workbuddy passed. Verified cliproxy_plugin_init, GLIBC_2.34 maximum, embedded VERSION and panel. No upstream tests run."
       }
     }
   ],
-  "local_build_verification": "Both plugins built locally with Go 1.27.4 CGO c-shared; NEEDED libc.so.6, max GLIBC_2.34, export cliproxy_plugin_init.",
+  "local_build_verification": "Initial builds used Go 1.27.4 CGO c-shared. See each plugin increment for the latest verification.",
   "limitations": [
     "Static malicious-code review only.",
     "No upstream execution/tests/scanning.",
