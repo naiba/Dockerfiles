@@ -1,17 +1,20 @@
-# CLIProxyAPI v8.1.29 静态源码审查
+# CLIProxyAPI v8.1.31 静态源码审查
 
-**通过**。在中央镜像构建与运行范围内，未发现本次增量引入恶意代码或恶意依赖的证据。
+**通过**。在中央 Linux 镜像的构建与运行范围内，未发现本次增量引入恶意代码或恶意依赖的证据。
 
-[已批准的 v8.1.28](https://github.com/naiba/Dockerfiles/blob/569f3819a75c33bde02cd22ed2905f99b051c869/cliproxyapi/review-result.json) 固定到 `d5c7cba2180ac9229ddaea93450df8fa7dd7f159`。[正式版 v8.1.29](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.29) 的标签直接指向 [`be4991ff33d6b4b9ece4d0f0016dded894f1a551`](https://github.com/router-for-me/CLIProxyAPI/commit/be4991ff33d6b4b9ece4d0f0016dded894f1a551)。以下路径和行号均对应此提交。
+[已批准的 v8.1.29](https://github.com/naiba/Dockerfiles/blob/c4bb864eba61c2165f2a7469f666f9ec95a35329/cliproxyapi/review-result.json) 固定到 `be4991ff33d6b4b9ece4d0f0016dded894f1a551`。[正式版 v8.1.31](https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.31) 的标签直接指向 [`4bcc50d0f164888104a1b64a79bb95dd3a459965`](https://github.com/router-for-me/CLIProxyAPI/commit/4bcc50d0f164888104a1b64a79bb95dd3a459965)。以下路径和行号均对应此提交。
 
-两端完整 Git 树与 [GitHub compare](https://github.com/router-for-me/CLIProxyAPI/compare/d5c7cba2180ac9229ddaea93450df8fa7dd7f159...be4991ff33d6b4b9ece4d0f0016dded894f1a551) 的 110 个路径一致，共 18 个提交。74 个非测试文件新增 5,184 行、删除 424 行。已核对非测试补丁行数，阅读 Go 和配置增量并检查文档及 SVG 结构。compare 省略的 `session_binding_advisor_test.go` 已通过 Git 树核对，未纳入生产代码审查。主模块 `go.mod`、`go.sum` 未变，新增第三方导入沿用现有包。
+两端完整 Git 树显示 18 个提交共变更 439 个路径。[GitHub compare](https://github.com/router-for-me/CLIProxyAPI/compare/be4991ff33d6b4b9ece4d0f0016dded894f1a551...4bcc50d0f164888104a1b64a79bb95dd3a459965) 仅列出前 300 个，且省略了 `session_binding_restore_test.go` 的补丁。逐项校验原始源码的 Git blob ID 后重建差异。排除 `*_test.go` 后剩余 372 个文件，含示例和生成工具，新增 19,824 行、删除 3,326 行。
 
 ## 数据流与权限
 
-- **视频处理默认关闭**（`config.example.yaml:1452`）。启用后，`internal/api/server_routes.go:70–79` 在鉴权组注册文件接口。`internal/codexvideo/files.go:130,448,468` 按调用者和提供方隔离内存中的 MP4，默认保留 15 分钟。删除本地文件不会删除已经发送到上游的数据。
-- `sdk/api/handlers/openai/codex_video.go:36` 和 `sdk/cliproxy/auth/types.go:1198` 限定本地 Codex OAuth，不接受自定义地址、API Key 或 Home 路由。`internal/runtime/executor/codex_executor_execute.go:286–316` 在上传前核对主机、令牌和账号。`internal/codexvideo/remote.go:30,87,155,304,365` 将文件创建、确认及取帧请求发至 `chatgpt.com`，仅向 `.blob.core.windows.net` 或 `.oaiusercontent.com` 子域的 HTTPS 签名地址 PUT 视频，过滤认证头和 Cookie，禁止跟随重定向。`turn.go:141` 限制最多四次取帧，不执行模型提供的命令。
-- **管理接口**沿用 `internal/api/server_management_v8.go:20–27,84` 的管理鉴权。`internal/api/handlers/management/config_v8.go:47` 的 `raw=true` 可返回含敏感值的原始 YAML，并设置 `no-store`。`internal/pluginhost/management.go:488` 校验路由归属、保留路径、插件状态、实例代次及可选摘要。指定插件收到查询参数、正文和去除代次与摘要后的请求头，仍需信任已启用插件。
-- **插件与会话**。`internal/pluginhost/loader_unix.go:335` 和 `shadow.go:65` 传递本地加载副本的 SHA-256，沿用原有加载及回退路径。`sdk/pluginabi/types.go:60` 将 schema 从 13 升至 15。`internal/pluginhost/scheduler.go:536,641` 与 `sdk/cliproxy/auth/selector.go:2550` 仅向主动声明能力的插件提供候选 ID、提供方和优先级，隔离请求上下文值，对推荐结果做候选校验。绑定结果只通知原插件实例。
-- `internal/config/sdk_config.go:193` 的额外客户端标识参与 Codex 凭据选择和工具适配。`internal/home/client.go:2156` 附近调整已有 Redis 连接的心跳和恢复。模型描述、搜索能力标记及赞助商文档未增加运行时外联地址。
+- **原生插件**。`internal/pluginhost/loader_unix.go:154,214,424` 在本地动态库中优先查找 `cliproxy_plugin_init_v2`，缺少该符号时沿用 v1。`loader_v2_native.go:13` 将回调绑定到插件实例。`sdk/pluginabi/v2/native/channel.go:53,119` 校验函数表并按方法分发消息。宿主的 `internal/pluginhost/callbacks_v2.go:14,60` 复用原有的 HTTP、模型和凭据处理函数。启用的插件仍能发起 HTTP 请求、按索引读取凭据原文、在认证目录保存 JSON（`host_callbacks.go:219,252` 和 `auth_callbacks.go:91,154,359–427`）。仅应启用可信插件。
+- **会话恢复**。`internal/pluginhost/rpc_client.go:214` 要求插件声明恢复能力且 schema 至少为 16。`sdk/cliproxy/auth/session_binding_restore.go:24–58,132` 在原生调度下使用 SHA-256 派生绑定键和会话键。`selector.go:2651–2674,2800,2911` 隔离上下文值，候选仅包含 ID、提供方和优先级。宿主检查插件实例和配置代次、候选 ID、时间与有效期，选择器重新核对可用凭据（`internal/pluginhost/session_binding_restore.go:313,379,1201–1283`）。
+- **视频**。`sdk/api/handlers/openai/openai_videos_handlers.go:46,388–476` 在启用 Home KV 时以视频 ID 的 SHA-256 为键的一部分，写入 xAI 凭据 ID 和模型名，默认有效期三小时。通过原有 Home 客户端读写，不写入令牌或视频内容。`internal/codexvideo/remote.go:30,66,231,304,365–399` 新增允许向 `https://chatgpt.com` 同源非根路径上传，拒绝用户信息、非 443 端口和同源 URL 片段，继续过滤认证头与 Cookie 并禁止重定向。
+- `internal/runtime/executor/claude_executor_cloaking.go:419` 调整 Claude 计费头中的客户端版本、入口和来源。`helps/meta_tools.go:12` 仅展开本地工具定义引用。冷却响应码、请求错误分类、令牌到期调度和 Grok 图片尺寸映射未引入新外联目标。
 
-中央镜像继续以 CGO 在 Debian trixie 构建并运行，沿用已批准的[内置插件](plugins-review.md)与[管理面板](management-center-review.md)。静态审查后使用 Go 1.27.5 本地编译 linux/arm64 的 `./cmd/server` 并核对产物版本信息。未运行上游测试、服务或视频请求，未核验外部发布二进制。完整版本与摘要见[审查记录](review-result.json)。
+## 依赖与交付范围
+
+主模块仅升级 [MoeForge/moego v0.1.0-alpha.5 → v0.1.0-alpha.6](https://github.com/MoeForge/moego/compare/c15aaab407dc7a4e27b339256193416d2aa2dca7...3242c34380924b06c6add198f7d38a1aa7f4245e)。两个附注标签解引用后均与 Go 代理来源一致，候选校验和匹配 Go 校验数据库。`json/decnum.go`、`json/encode.go` 和 `ojson/doc.go` 改动限于数字解析、嵌套与长度计算。Go 1.27 选用的 `regexp/idle_go124.go` 与 `regexp/regexp.go` 通过弱引用和终结器管理内存中的匹配状态。新 ABI 使用已固定的 protobuf v1.34.1。
+
+中央镜像继续使用 Debian trixie、CGO 和已批准的[内置插件](plugins-review.md)及[管理面板](management-center-review.md)。上游 dev 分支的议题标签工作流、示例插件、独立 C/Rust 绑定、生成工具、测试夹具和 Windows 桥接不进入中央构建。审查后以 Go 1.27.5 在 linux/arm64 编译 `./cmd/server` 并核对版本信息。未运行上游测试、服务或外部发布产物。完整摘要见[审查记录](review-result.json)。
