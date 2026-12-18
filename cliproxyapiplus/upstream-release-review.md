@@ -1,3 +1,20 @@
+# cpa-usage-keeper v2.2.3 静态源码审查
+
+**通过**。在中央 `Dockerfile.keeper` 的构建和运行范围内，未发现恶意代码或恶意依赖证据。
+
+从已批准的 v2.2.2 `b835dc560e3229ae7718e45231f6a900cbb30e15` 到正式版 [v2.2.3](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.3) 的标签所指提交 `fc2ebd7830c274bc030982461f1b43b8202353c7`，[官方差异](https://github.com/Willxup/cpa-usage-keeper/compare/b835dc560e3229ae7718e45231f6a900cbb30e15...fc2ebd7830c274bc030982461f1b43b8202353c7) 共 96 个提交、253 个路径。两端完整 Git 树与变更清单一致。对 167 个非测试路径核验了候选文件和逆向还原的基线文件，按业务链追踪增量。测试文件只核对清单和补丁统计。
+
+## 数据流与依赖
+
+- **插件额度**　[插件映射](https://github.com/Willxup/cpa-usage-keeper/blob/fc2ebd7830c274bc030982461f1b43b8202353c7/internal/cpa/dto/pluginquota/quota.go#L4) 只允许 doubaowork、qoder、trae、workbuddy、zcode。[查询](https://github.com/Willxup/cpa-usage-keeper/blob/fc2ebd7830c274bc030982461f1b43b8202353c7/internal/cpa/plugin_quota.go#L18-L19) 通过已有管理客户端向配置的 CPA 发送 `auth_index`，管理密钥随请求头发送。排障采集保留路径、状态和响应正文，未采集请求头。
+- **会话与套餐**　[管理员路由](https://github.com/Willxup/cpa-usage-keeper/blob/fc2ebd7830c274bc030982461f1b43b8202353c7/internal/api/router.go#L160-L182) 下新增会话查询和周期套餐修改。会话在本地 SQLite 聚合，点击复制按钮才将根会话 ID 写入剪贴板。事件导出增加来源、显示名和父会话 ID。套餐覆盖按账户和周期写入本地数据库，可恢复自动值。
+- **排行趋势**　[模型统计请求](https://github.com/Willxup/cpa-usage-keeper/blob/fc2ebd7830c274bc030982461f1b43b8202353c7/internal/ranking/client.go#L277-L283) 向已有的 `ranking.router-for.ai` 读取日或周汇总，不带请求体或 Bearer 密钥。中央镜像保留 `RANKING_ENABLED=false`，默认不创建排行服务、不注册对应路由。
+- **构建输入**　Go 依赖、前端依赖版本及来源、构建脚本、Vite 配置和容器入口脚本未变。前端清单和锁文件仅在根包增加 Node.js 最低版本 24.23.0。20 个新增 SVG 仅含静态图形和内部引用。演示站的传输代码仅在 demo 模式加载。
+
+审查通过后，用 Node 26.15.1 执行 `npm ci --ignore-scripts` 和 `npm run build`，再用 Go 1.27.5 在 linux/arm64（glibc）开启 CGO 编译。已核对二进制中的 `v2.2.3-fc2ebd7` 和嵌入的前端首页，未运行上游测试或服务。
+
+---
+
 # cpa-usage-keeper v2.2.2 静态源码审查
 
 结论：**通过**。固定增量及中央交付边界内未发现恶意代码或恶意依赖证据。

@@ -1,34 +1,43 @@
 {
   "status": "通过",
   "repository": "Willxup/cpa-usage-keeper",
-  "tag": "v2.2.2",
-  "base": "ee142df20b04b90d5acf7749e1eff02f932e1113",
-  "candidate": "b835dc560e3229ae7718e45231f6a900cbb30e15",
-  "approved_at": "2026-12-12",
+  "tag": "v2.2.3",
+  "base": "b835dc560e3229ae7718e45231f6a900cbb30e15",
+  "candidate": "fc2ebd7830c274bc030982461f1b43b8202353c7",
+  "approved_at": "2026-12-18",
   "previous_review": {
-    "central_commit": "adca872c2b37cf5a211eab1b6142b30540c3bc62",
+    "central_commit": "6598c1bbafd3cca97d1b366ed519e4c71a918870",
     "path": "cliproxyapiplus/keeper-review-result.json",
-    "sha256": "d70de51370d8c768ebc7c97327d8a2a8195d691f1b298e16e0023d1ac64ea1b3"
+    "sha256": "21c50c11c20a58f1891690a64b3edd955e6a503c3c627be4e4b0e06e73caa36e"
   },
-  "scope": "Static malicious-code review of ee142df...b835dc5 within the central Dockerfile.keeper boundary (npm ci, vite build, CGO go build, alpine runtime).",
+  "identity": {
+    "release": "https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.3",
+    "ref_type": "commit",
+    "draft": false,
+    "prerelease": false,
+    "tree": "5836575005b93411a8329a9928323f7cb2c4e19c"
+  },
+  "scope": "Static malicious-code review within the central Dockerfile.keeper boundary (npm ci, vite build, CGO go build, Alpine runtime).",
   "coverage": {
-    "commits": 120,
-    "changed_paths": 281,
-    "non_test_paths": 229,
-    "method": "go.mod/go.sum, web/package.json dependencies, web/package-lock.json, upstream Dockerfile and docker-entrypoint.sh unchanged. Go diff and frontend diff screened for URLs, exec, env, file writes, dial, embed, unsafe, eval/Function, HTML injection and fetch; new import endpoint, XLSX parser, subscription billing endpoints and the demo transport gating read."
+    "commits": 96,
+    "changed_paths": 253,
+    "non_test_paths": 167,
+    "sorted_paths_lf_sha256": "d35f0133a8fb949f8688ab65bd0994fe4f33979c63c60bdec8e2d3d9e8f7c63c",
+    "method": "Compared both complete Git trees with the official compare file list and patch counts. Verified candidate blobs and reconstructed baseline blobs for all non-test changes. Traced credential, network, database and browser data flows. Inspected the 20 new SVGs as XML."
   },
   "findings": [
-    "New admin-protected POST /usage/events/import for CSV/XLSX: 32MB request cap, XLSX parsed with stdlib archive/zip + encoding/xml under a 128MB uncompressed budget and row/column caps, 200k row limit.",
-    "Subscription billing/expiry tracking and subscription quota analysis endpoints on adminProtected; DB migration adds columns.",
-    "Tiered cache-write pricing (LiteLLM long cache write quotes from the existing pricing source).",
-    "Static demo (web/src/demo, in-memory transport) is only imported when vite mode is demo; the central build uses the default mode and the built dist contains no demo transport.",
-    "No new external hosts, exec or credential flows."
+    "internal/cpa/dto/pluginquota/quota.go and internal/cpa/plugin_quota.go restrict plugin IDs to five mappings. The existing management client sends auth_index to the configured CPA with its management authorization. Diagnostic capture includes the response body and excludes request headers.",
+    "internal/api/router.go registers session aggregation and cycle plan overrides under adminProtected. Session aggregation reads local usage events. The web UI copies the root session ID on click. Cycle plan changes are scoped to the account and cycle in SQLite.",
+    "internal/ranking/client.go fetches day/week model insights from the existing ranking service without a request body or bearer secret. The central RANKING_ENABLED=false default prevents service and route registration.",
+    "No evidence of malicious code or malicious dependencies in the reviewed increment."
   ],
   "dependency_review": {
     "go_modules_changed": 0,
-    "npm_lock_changed": false
+    "npm_lock_changed": true,
+    "npm_dependencies_changed": 0,
+    "detail": "Only engines.node >=24.23.0 was added to web/package.json and the lockfile root. Scripts, resolved packages, Vite configuration and docker-entrypoint.sh are unchanged."
   },
-  "local_verification": "npm ci --ignore-scripts + npm run build (Node 26.15), Go 1.27.5 CGO build of cmd/server, internal/service/test and internal/api/test pass (glibc host).",
+  "local_verification": "After approval, built with Node 26.15.1 (npm ci --ignore-scripts, npm run build) and Go 1.27.5 (CGO, linux/arm64, glibc). Verified the embedded web/dist/index.html and v2.2.3-fc2ebd7 without running the server or upstream tests.",
   "history": [
     {
       "tag": "v2.2.0",
@@ -66,6 +75,12 @@
       "candidate": "ee142df20b04b90d5acf7749e1eff02f932e1113",
       "status": "通过",
       "approved_at": "2026-12-05"
+    },
+    {
+      "tag": "v2.2.2",
+      "candidate": "b835dc560e3229ae7718e45231f6a900cbb30e15",
+      "status": "通过",
+      "approved_at": "2026-12-12"
     }
   ]
 }
