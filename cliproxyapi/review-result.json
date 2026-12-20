@@ -1,60 +1,54 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.31",
-  "commit": "4bcc50d0f164888104a1b64a79bb95dd3a459965",
+  "version": "v8.1.32",
+  "commit": "bdfbde680ea9ab11d8d8565cf4dc451234caea05",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.29",
-    "commit": "be4991ff33d6b4b9ece4d0f0016dded894f1a551",
-    "central_repository_commit": "c4bb864eba61c2165f2a7469f666f9ec95a35329",
-    "review_result_sha256": "cc2fed8ab8e847c04f5e940a6215af014d3d3568d8e18925acfc4f16b6ea8d52"
+    "version": "v8.1.31",
+    "commit": "4bcc50d0f164888104a1b64a79bb95dd3a459965",
+    "central_repository_commit": "c54d9bb4f6fa03f48b3eb3d57f75e94cbfc34133",
+    "review_result_sha256": "4707bc3763c1088380d896a2b8761201aae4132a767a1b93e45f3b5efb7a9c56"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.31",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.32",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "e7113cf88888d81cafbbc863023f2cc6efd5e348"
+    "tree": "f23de59d1a8afca1da6774a5c30c7c09d66c06b7"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "Linux dlopen probes and loads the local v2 entry point when present. The v2 bridge binds callbacks to the plugin instance and reuses HTTP, auth and model handlers. The two bundled plugins and management panel remain pinned.",
-    "local_build_verification": "Go 1.27.5, linux/arm64, CGO_ENABLED=1, ./cmd/server built with -mod=readonly and stripped ldflags. Verified embedded vcs.revision."
+    "cgo_review": "The native plugin loader, installed plugins and panel are unchanged. Host adapters now recognize Interactions token counts and stream events.",
+    "local_build_verification": "Go 1.27.5, linux/arm64, CGO_ENABLED=1, ./cmd/server built with -mod=readonly and stripped ldflags. Verified the version string and vcs.revision."
   },
   "coverage": {
-    "commits": 18,
-    "changed_paths": 439,
-    "non_test_paths": 372,
-    "non_test_additions": 19824,
-    "non_test_deletions": 3326,
-    "non_test_go_diff_lines": 10924,
-    "sorted_paths_lf_sha256": "6281bbe8f69016bc854e8d7d237b6a57318faaf4cf19babef658c72e06142e75",
-    "method": "Compared both complete Git trees. Matched all 300 GitHub compare entries and verified raw source against blob IDs for all 439 changes. Reconstructed the diff including 139 omitted paths and the missing session_binding_restore_test.go patch. Non-test totals exclude only *_test.go and include examples and generators."
+    "commits": 26,
+    "changed_paths": 104,
+    "non_test_paths": 68,
+    "non_test_additions": 5410,
+    "non_test_deletions": 1232,
+    "non_test_go_diff_lines": 6603,
+    "sorted_paths_lf_sha256": "562a526950909f2fd138155d9a23fa103649436d0970cb7606500a6c5e0dc808",
+    "method": "Matched both complete Git trees to the official compare list and checked the patch line counts and raw blob IDs for every change. Traced the non-test changes through the central Linux build and runtime."
   },
   "semantic_findings": [
-    "The v2 native ABI passes protobuf metadata and byte segments to local plugins. Existing host callbacks can send HTTP requests and read or save credential JSON. No automatic plugin installation or new remote loader was found.",
-    "Schema 16 adds opt-in session binding restoration for native scheduling. Keys are SHA-256 digests. Lookup candidates carry ID, provider and priority. The host rechecks the plugin generation, expiration and current credential eligibility.",
-    "Home KV can share xAI video routing bindings under a hashed video ID. Values contain auth ID and model with an expiry. Codex video PUT additionally permits the exact chatgpt.com HTTPS origin with a non-root path. Credential header filtering and redirect blocking remain in place.",
-    "Other changes adjust cooldown responses, token-expiry scheduling, client error classification, Claude request metadata, local Meta schema references and Grok image sizes."
+    "SIWC reauthorization reuses the registration ID from the local Codex credential and rejects conflicting callback IDs before token exchange. The authorization and token endpoints remain on auth.openai.com. The existing account-bound file writer updates siwc and use_siwc.",
+    "The Codex header session fallback derives a UUID from the caller scope and session identity. The prompt cache key and Session-Id header use the derived value. Logs retain the existing sensitive-header masking.",
+    "The image route filters eligible providers before dispatch. Gemini-family executors convert JSON and multipart inputs and stream responses through the selected provider. Multipart temporary files are removed after parsing.",
+    "Interactions tool selection, tool outputs, schema references, usage and stop events are converted locally. The schema resolver parses URIs without fetching external resources. Claude TLS signature scheme lists and model metadata changed."
   ],
   "dependency_review": {
-    "changed_modules": 1,
-    "module": "github.com/MoeForge/moego",
-    "baseline_version": "v0.1.0-alpha.5",
-    "baseline_commit": "c15aaab407dc7a4e27b339256193416d2aa2dca7",
-    "version": "v0.1.0-alpha.6",
-    "commit": "3242c34380924b06c6add198f7d38a1aa7f4245e",
-    "checksum": "h1:2LS6DA8BJCEyulGDmWO9JtoMJgogiLLI2jGL9ANBe0Y=",
-    "note": "Resolved annotated tags against Go proxy origins and checked the checksum database. The selected Go 1.27 code changes numeric parsing, JSON nesting, document length accounting and in-memory regexp state. The root protobuf version remains v1.34.1. Other go.sum edits prune old checksums or add x/term v0.47.0 module metadata."
+    "changed_modules": 0,
+    "note": "go.mod and go.sum are byte-identical to the approved baseline. The central Dockerfile, plugin and management panel pins are unchanged."
   },
   "other_upstreams": [
     {
       "repository": "Willxup/cpa-usage-keeper",
       "version": "v2.2.3",
       "commit": "fc2ebd7830c274bc030982461f1b43b8202353c7",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "nicholas-fedor/watchtower",
@@ -72,7 +66,7 @@
       "repository": "ygq-future/cpa-workbuddy",
       "version": "v0.1.9",
       "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
@@ -82,6 +76,6 @@
     }
   ],
   "limitations": [
-    "Static malicious-behavior review of the central Linux image only. Upstream dev issue labeling, plugin examples, standalone C and Rust bindings, generators, test fixtures and Windows code are outside the build. No upstream tests, service execution or live provider calls."
+    "Static malicious-behavior review of the central Linux image. Test files were verified as blobs only. No upstream tests, service execution or live provider calls."
   ]
 }
