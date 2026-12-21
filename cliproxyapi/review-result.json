@@ -1,42 +1,43 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.33",
-  "commit": "eaa493953b0e41801e6db03d7deda2367e3f0bab",
+  "version": "v8.1.34",
+  "commit": "d5188c8374c4d56b4981921ce016b9be9680dd3b",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.32",
-    "commit": "bdfbde680ea9ab11d8d8565cf4dc451234caea05",
-    "central_repository_commit": "627f805f526ccf345a02181c6e91a89564b605c6",
-    "review_result_sha256": "36cf0a40d0850319dc73a2101a18bc36f3bdee680ba89eaaf42980c9d8e6c59d"
+    "version": "v8.1.33",
+    "commit": "eaa493953b0e41801e6db03d7deda2367e3f0bab",
+    "central_repository_commit": "42e928d106e3713e88609074361bc4a7a396e70c",
+    "review_result_sha256": "1e8df16a3cc2dcb1f52ac44f9b37bf8e189057ca0170d74d26ca006b2ee8346c"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.33",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.34",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "2c4ed00c16763873c6ee3f0265b0c5ae5d26a9fd"
+    "tree": "59561f3455b0c41b9642a40d168dcedcb2ebc09c"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "The plugin host reports active normalization and translation hooks. The native loader, selected plugins and panel are unchanged."
+    "cgo_review": "The plugin host adds read-only model catalog access, configured account metadata and usage queue draining. The native loader, selected plugins and panel are unchanged."
   },
   "coverage": {
-    "commits": 7,
-    "changed_paths": 52,
-    "non_test_paths": 39,
-    "non_test_additions": 2327,
-    "non_test_deletions": 364,
-    "non_test_go_diff_lines": 2593,
-    "sorted_paths_lf_sha256": "af87ce0593cab0c177ab8b21928e4fb9815662586ddac341ca7a7e829ad6d5cc",
-    "method": "Compared the complete Git trees and official file list. Verified 96 raw blobs and reconstructed every target file from its patch. Reviewed the non-test changes against the central Linux image."
+    "commits": 11,
+    "changed_paths": 136,
+    "non_test_paths": 91,
+    "non_test_additions": 3891,
+    "non_test_deletions": 406,
+    "non_test_go_diff_lines": 4244,
+    "sorted_paths_lf_sha256": "dba2acff309f3a4f747c684013c1fa48ef53f45d1b2add86f0e7e1fa707b0ff4",
+    "method": "Compared complete Git trees with the official compare list. Verified 242 raw blobs and reconstructed all 135 text changes byte for byte. The only binary change removes a README image. Reviewed all non-test changes against the central Linux build."
   },
   "semantic_findings": [
-    "Codex Persistent mode requires an explicit Responses SDK setting, a clock tool and support in the selected model and current catalog. HTTP and WebSocket requests carry developer messages for the mode, deadline and UTC reminder. The catalog updater and upstream destinations are unchanged.",
-    "The deadline cache uses hashed caller and turn identifiers. It records timestamps for 48 hours through the configured KV client or a bounded in-memory map. Token counting reads the cache without starting a turn.",
-    "The request translator reuses parsed JSON for input edits and checks active plugin capabilities. Collaboration namespace edits and tool declarations remain request data.",
-    "The OpenAI-compatible translator validates completed bare apply_patch arguments and wraps them in JSON for the client. Diagnostics contain a reason category and optional length and shape. The proxy does not execute the patch."
+    "The explicit -check-config mode reads the config snapshot and configured TLS key pair, checks routes locally, writes a JSON report to stdout and exits before server startup.",
+    "Concurrent OAuth refreshes share an in-memory result per key. Forced refresh skips the standby check. Claude, Codex and Sign in with ChatGPT keep their existing token endpoints and the Codex flows retain the refresh journal.",
+    "Optional account-id values from configuration reach usage records, error events, WebSocket observers and plugin auth metadata. The existing queue can forward usage to Home. Plugin executor attributes and stored dispatch metadata filter out the new field.",
+    "The host.model.catalog callback reads model and provider metadata from the active registry. Service shutdown waits up to five seconds by default for the usage dispatcher and plugin replay to drain.",
+    "Codex streaming releases consumed uploads and uses the selected endpoint. Paired terminal errors coordinate quota feedback and reconnect handling. Execution sequences and reset times filter stale cooldown updates. Tool arguments remain response data."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -75,7 +76,7 @@
     }
   ],
   "limitations": [
-    "Static review for malicious behavior in the central Linux image. Verified test file identities and diffs only. No local builds, upstream tests or service execution.",
-    "Reviewed the bundled catalog and the existing refresh path. Future runtime catalog contents are outside the pinned source tree."
+    "Static malicious-code and dependency review for the central Linux image. Verified test file identities and patches only. No local build, upstream tests or service execution.",
+    "Darwin and Windows standby monitors and the C and Rust SDK bindings are outside the Linux server build. Runtime configuration, external plugins and remote service behavior are outside the pinned source review."
   ]
 }
