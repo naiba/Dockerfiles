@@ -1,43 +1,43 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.34",
-  "commit": "d5188c8374c4d56b4981921ce016b9be9680dd3b",
+  "version": "v8.1.35",
+  "commit": "fb3ba1e15de80ffc2465c635ce82f8e4fe70fe0d",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.33",
-    "commit": "eaa493953b0e41801e6db03d7deda2367e3f0bab",
-    "central_repository_commit": "42e928d106e3713e88609074361bc4a7a396e70c",
-    "review_result_sha256": "1e8df16a3cc2dcb1f52ac44f9b37bf8e189057ca0170d74d26ca006b2ee8346c"
+    "version": "v8.1.34",
+    "commit": "d5188c8374c4d56b4981921ce016b9be9680dd3b",
+    "central_repository_commit": "947c5106b68e856d5bcd0436ea9ef2b2930c8eac",
+    "review_result_sha256": "c2def17c894848b5ff1a6d2052b29db9298f13c682a3166c46570a135f4a9e5a"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.34",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.35",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "59561f3455b0c41b9642a40d168dcedcb2ebc09c"
+    "tree": "509455ddb6418ee7eae395543668a764a0771629"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "The plugin host adds read-only model catalog access, configured account metadata and usage queue draining. The native loader, selected plugins and panel are unchanged."
+    "cgo_review": "No changes to the CGO plugin host, native loader, built-in plugins or panel. The new unsafe.String call in session identity derivation provides a read-only view of JSON bytes."
   },
   "coverage": {
-    "commits": 11,
-    "changed_paths": 136,
-    "non_test_paths": 91,
-    "non_test_additions": 3891,
-    "non_test_deletions": 406,
-    "non_test_go_diff_lines": 4244,
-    "sorted_paths_lf_sha256": "dba2acff309f3a4f747c684013c1fa48ef53f45d1b2add86f0e7e1fa707b0ff4",
-    "method": "Compared complete Git trees with the official compare list. Verified 242 raw blobs and reconstructed all 135 text changes byte for byte. The only binary change removes a README image. Reviewed all non-test changes against the central Linux build."
+    "commits": 6,
+    "changed_paths": 24,
+    "non_test_paths": 19,
+    "non_test_additions": 2038,
+    "non_test_deletions": 436,
+    "non_test_go_diff_lines": 2422,
+    "sorted_paths_lf_sha256": "039fbbd90286eb58760192b5f5f4d859179d3f553fcbff5177aa6f23ee52cbed",
+    "method": "Matched the complete Git tree delta to the official comparison and verified 42 raw blobs. Reconstructed 23 patches byte for byte. The remaining test patch matched after reconciling two displayed control escapes at sdk/cliproxy/session/identity_issue9231_test.go:701 with raw blob c2e07999234be16a7e55cb3b35bef742cbb06880. Reviewed all 19 non-test changes."
   },
   "semantic_findings": [
-    "The explicit -check-config mode reads the config snapshot and configured TLS key pair, checks routes locally, writes a JSON report to stdout and exits before server startup.",
-    "Concurrent OAuth refreshes share an in-memory result per key. Forced refresh skips the standby check. Claude, Codex and Sign in with ChatGPT keep their existing token endpoints and the Codex flows retain the refresh journal.",
-    "Optional account-id values from configuration reach usage records, error events, WebSocket observers and plugin auth metadata. The existing queue can forward usage to Home. Plugin executor attributes and stored dispatch metadata filter out the new field.",
-    "The host.model.catalog callback reads model and provider metadata from the active registry. Service shutdown waits up to five seconds by default for the usage dispatcher and plugin replay to drain.",
-    "Codex streaming releases consumed uploads and uses the selected endpoint. Paired terminal errors coordinate quota feedback and reconnect handling. Execution sequences and reset times filter stale cooldown updates. Tool arguments remain response data."
+    "Non-streaming error logs can stream deferred request bodies from memory or temporary log parts. The downstream and aggregate upstream captures each have a 32 MiB limit. Upstream capture retains up to 16 attempts.",
+    "Formatted logs retain sensitive header masking and can include request bodies. Forced error logs with full logging disabled stay local. With full logging and Home enabled, the existing Home client can forward copied request headers, request ID and log text to its request-log queue.",
+    "Session derivation streams normalized instructions, caller scope, first user input and optional resource data into SHA-256. Media references are hashed as data. The resulting ID enters request and option metadata.",
+    "Standalone routes excluding Antigravity skip payload classification. Home and Antigravity routes classify request material and retain previous attempts when reusing a context. Bound material restricts credential failover.",
+    "Codex WebSocket retries reuse the original response.create frame with the selected upstream URL and auth. The README sponsor links and two static SVG images are outside the runtime image."
   ],
   "dependency_review": {
     "changed_modules": 0,
@@ -77,6 +77,6 @@
   ],
   "limitations": [
     "Static malicious-code and dependency review for the central Linux image. Verified test file identities and patches only. No local build, upstream tests or service execution.",
-    "Darwin and Windows standby monitors and the C and Rust SDK bindings are outside the Linux server build. Runtime configuration, external plugins and remote service behavior are outside the pinned source review."
+    "Runtime configuration, external plugins and the behavior of configured Home and provider services are outside this source review."
   ]
 }
