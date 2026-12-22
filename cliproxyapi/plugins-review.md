@@ -45,6 +45,19 @@
 2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
 3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
 
+## cpa-workbuddy v0.2.0（增量）
+
+**通过**。[正式版 v0.2.0](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.2.0) 的轻量标签指向 [`30d28ea89e8ac0fa1db196adb67e30525f1d3d6d`](https://github.com/ygq-future/cpa-workbuddy/commit/30d28ea89e8ac0fa1db196adb67e30525f1d3d6d)。基线为中央提交 `bc27e8342084076dfb3af85a58d5e6b7888e3c8a` 已批准的 v0.1.9。两端完整 Git 树与[官方变更清单](https://github.com/ygq-future/cpa-workbuddy/compare/2c159823a9c0687b9d59ca540b201cabc857f4f8...30d28ea89e8ac0fa1db196adb67e30525f1d3d6d) 一致。2 个提交涉及 15 个文件，核验了 29 个 Git blob，全部补丁重建结果与目标逐字节一致。已阅读 11 个非测试文件的增量，共新增 140 行、删除 318 行。
+
+下文行号对应上述 v0.2.0 提交，除特别注明外，路径相对 `internal/workbuddy/`。
+
+- **国际签到**　删除成长热力图查询和向 `/v2/report` 发送的模拟聊天事件。`billing.go:17–21,809–827,858–886,1034–1090` 通过 `host.http.do` 向账号所属站点提交空 JSON 对象，先查 `/v2/billing/meter/checkin-activity-status`，再按需调用 `/v2/billing/meter/daily-checkin`。`service.go:53–60` 将国内、国际站点分别固定为 `copilot.tencent.com`、`www.workbuddy.ai`。
+- **请求头与凭据**　`credentials.go:432–490` 沿用账号令牌、用户标识和企业范围。国际签到使用桌面客户端的 User-Agent，国际版资源汇总及两项积分包查询增加 `Accept-Language: en`。`refresh.go:201–213` 仍将刷新令牌发往所属站点的 `/v2/plugin/auth/token/refresh`，`host_client.go:227–256,309–327` 通过 `host.auth.save` 保存到原凭据记录。
+- **管理面板**　`internal/plugin/runtime.go:234–248` 移除 `/daily-bonus` 路由。`assets/panel.html:3619,4386–4393,5850–5876` 将账号索引或站点筛选条件提交给同源 `/checkin` 接口。`panel.go:210–231` 和 `billing.go:958–994` 在批量签到时先按站点筛选已启用账号，再按需刷新凭据。
+- **定时任务**　`config.go:18–19,50–51` 保留插件启用后默认开启自动签到的设置，基准时间为本地 09:00，前后各 3 小时。`scheduler.go:267–310` 提交前复核账号和时间窗口，在内存记录已完成或结果不确定的提交。
+
+`go.mod` 和 `go.sum` 与基线一致。中央镜像仍从 `./cmd/cpa-workbuddy` 编译共享库。未发现新增的第三方接收方、文件写入目标或命令执行。测试文件仅核对身份和补丁，未在本地构建、加载插件或运行上游测试。
+
 ## cpa-workbuddy v0.1.9（增量）
 
 **通过**。[正式版 v0.1.9](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.1.9) 的轻量标签指向 `2c159823a9c0687b9d59ca540b201cabc857f4f8`。对照[已批准的 v0.1.8](https://github.com/naiba/Dockerfiles/blob/6f59fa7bc606e837db65074401c7c8ed50bcc64d/cliproxyapi/plugins-review-result.json) 与候选版的完整 Git 树核对了[全部差异](https://github.com/ygq-future/cpa-workbuddy/compare/6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3...2c159823a9c0687b9d59ca540b201cabc857f4f8)。共 8 个提交、24 个文件，已阅读 16 个非测试文件的增量。`go.mod` 和 `go.sum` 未变。

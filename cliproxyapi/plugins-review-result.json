@@ -59,11 +59,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.1.9",
-      "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
+      "tag": "v0.2.0",
+      "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
       "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-18",
+      "approved_at": "2026-12-22",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -75,7 +75,7 @@
         "https://copilot.tencent.com and https://www.workbuddy.ai with fixed paths, via host.http.do / do_stream"
       ],
       "notes": [
-        "Auto check-in default on (09:00 ±3h) for logged-in WorkBuddy accounts; Global daily bonus posts a synthetic chat_request_send event with the account uid.",
+        "When the plugin is enabled, auto check-in defaults to 09:00 local time ±3h for enabled domestic and international accounts. Both sites use the billing check-in API.",
         "Tencent ToS risk (client emulation, check-in, hidden models); no third-party data flow.",
         "v0.1.8: smart_model_aggregation default on — model list strips -free/region suffixes and routing prefers free variants; usage records the real upstream model ID."
       ],
@@ -98,25 +98,31 @@
           "commit": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
           "conclusion": "通过",
           "approved_at": "2026-12-08"
+        },
+        {
+          "tag": "v0.1.9",
+          "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
+          "conclusion": "通过",
+          "approved_at": "2026-12-18"
         }
       ],
       "increment": {
-        "base": "6e1aeb35cb8fc2bb3c8a9edff25da55d688045c3",
-        "tree": "3711989aec3b105734b411544b793f1dbdc6e642",
-        "files": 24,
-        "commits": 8,
-        "non_test_files": 16,
-        "non_test_additions": 568,
-        "non_test_deletions": 161,
+        "base": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
+        "tree": "09024636e41a65e131304f8c2bc3f88370aab9ee",
+        "files": 15,
+        "commits": 2,
+        "non_test_files": 11,
+        "non_test_additions": 140,
+        "non_test_deletions": 318,
         "go_mod_sum_changed": false,
-        "method": "Matched complete Git trees to the compare file list and read all non-test changes. Verified Git blob IDs of the plugin build inputs.",
+        "method": "Matched the complete Git tree delta to the official comparison, verified all 29 raw Git blobs and reconstructed all 15 patches byte for byte. Read all non-test changes and traced the affected host callbacks.",
         "findings": [
-          "Full model snapshots use the existing AuthUpdate and host.auth.save paths. Model discovery and the panel filter auto, default-model and max-model by default.",
-          "The panel saves exclude_auto_models through the same-origin settings endpoint. No new external resources.",
-          "Chat, Messages and translated requests map reasoning effort in memory using the selected account catalog. Request destinations and credential handling are unchanged.",
-          "No new file destinations or command execution. Upstream CI and release jobs are outside the central build."
+          "International check-in replaces the growth heatmap probe and synthetic /v2/report event with the billing status and daily check-in calls. Requests use the existing host.http.do callback and fixed site endpoints.",
+          "International check-in uses a desktop User-Agent. Three international credit queries add Accept-Language: en. Authentication headers, token refresh and host.auth.save retain their existing destinations.",
+          "The panel posts an account index or site filter to the same-origin /checkin route. The /daily-bonus management route is removed. Batch operations filter accounts by site before refreshing credentials.",
+          "Scheduled submissions recheck the account and time window. No new file destinations, command execution or dependencies."
         ],
-        "local_verification": "Go 1.27.5 linux/arm64 c-shared build of ./cmd/cpa-workbuddy passed. Verified cliproxy_plugin_init, GLIBC_2.34 maximum, embedded VERSION and panel. No upstream tests run."
+        "local_verification": "Static source review only. No local build, plugin execution or upstream tests."
       }
     }
   ],

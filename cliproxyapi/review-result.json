@@ -64,9 +64,9 @@
     },
     {
       "repository": "ygq-future/cpa-workbuddy",
-      "version": "v0.1.9",
-      "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
-      "conclusion": "无新版"
+      "version": "v0.2.0",
+      "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
+      "conclusion": "通过"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
