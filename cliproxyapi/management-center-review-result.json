@@ -1,29 +1,33 @@
 {
   "schema_version": 1,
   "repository": "router-for-me/Cli-Proxy-API-Management-Center",
-  "tag": "v1.29.8",
-  "commit": "dab02725b6e834b3a4a7235e40255c24fffc3550",
+  "tag": "v1.29.9",
+  "commit": "98adea3111c90721ad458d7c9b547376e2829b9e",
   "ref_type": "commit",
   "conclusion": "通过",
-  "approved_at": "2026-12-16",
+  "approved_at": "2026-12-23",
   "build": "node:26-trixie-slim with bun from oven/bun:1.4-debian; bun install --frozen-lockfile --ignore-scripts; VERSION=<tag> bun run build (vite on Node); sha256sum -c against MANAGEMENT_CENTER_SHA256; dist/index.html -> /app/static/management.html",
   "reproducible": {
-    "sha256": "23a5c358055c0b9b7b1e80111d9e41c12de9aaa6017de4d0ecbccfb5c8ba8a56",
+    "sha256": "63930daf9177d0796772922d5192db6db75cada7b6415b529a4a21c0fb5e675a",
     "equals_release_asset_digest": true,
-    "local_toolchain": "Node 26.15.0 + bun 1.4.5",
+    "release_asset_bytes": 4101385,
     "ci_gate": "Dockerfile fails unless the build equals the release asset digest",
-    "note": "Building inside oven/bun without Node runs vite under bun and produces a different preload helper; the first CI run did this and was corrected."
+    "note": "Verified the SHA-256 of the official management.html download. Source build equivalence is enforced during the image build. No local build."
   },
   "coverage": {
-    "ts_tsx_lines": 77877,
-    "method": "pattern screening of all src; line-read of API client, key storage, every direct network call, plugin iframe/resource URL handling, sponsor presets and usage checks. Not every line read."
+    "commits": 1,
+    "changed_paths": 9,
+    "non_test_paths": 8,
+    "non_test_additions": 18,
+    "non_test_deletions": 11,
+    "verified_raw_blobs": 18,
+    "reconstructed_patches": 9,
+    "sorted_paths_lf_sha256": "76a386b4a6a23fc309f079f75188e72ada3a08304fe3137a0be5dfa32032236e",
+    "method": "Matched the complete tree delta to the official comparison, verified raw Git blob IDs and reconstructed all patches. Read the provider and locale changes and traced provider matching, model discovery and usage requests."
   },
   "findings": [
-    "Management requests only to the configured CPA base with the management key; key obfuscated in localStorage.",
-    "Third-party quota lookups go through CPA /v0/management/api-call to official provider endpoints.",
-    "No eval/new Function/HTML injection; built HTML has no external script/link.",
-    "Plugin pages are iframed (no sandbox) from plugin-declared paths; only reviewed built-in plugins ship.",
-    "Sponsor presets with affiliate links/ads; requests to sponsors only after the user adds that provider and key."
+    "APIKEY.FUN presets now show ai.api.tm and slb.api.tm. Existing provider entries are grouped by matching protocol URLs. No automatic rewrite of old endpoints was added.",
+    "User-triggered model discovery and usage requests go through the configured CPA management API. The usage check sends the provider key as a bearer token. An exception on the mainland route can trigger a retry on the global route with that key."
   ],
   "dependencies": {
     "entries": 279,
@@ -37,10 +41,9 @@
     "install_scripts_executed": false
   },
   "deployment_requirement": "management.disable-auto-update-panel: true",
-  "local_evidence_directory": "/root/management-center-build-v1.29.8 (worktree of dab0272)",
   "limitations": [
-    "Static review only; dependencies not code-reviewed.",
-    "72 lock entries without integrity rely on npm version immutability."
+    "Static incremental review. The external providers and domain ownership were not independently verified.",
+    "Dependency evidence inherited from the approved lockfile. 72 entries without integrity rely on npm version immutability."
   ],
   "history": [
     {
@@ -63,18 +66,30 @@
       "sha256": "e10a731639f1beca6c85d5bca84fe3f97f9b239a386218c48583f20d729113ed",
       "conclusion": "通过",
       "approved_at": "2026-12-14"
+    },
+    {
+      "tag": "v1.29.8",
+      "commit": "dab02725b6e834b3a4a7235e40255c24fffc3550",
+      "sha256": "23a5c358055c0b9b7b1e80111d9e41c12de9aaa6017de4d0ecbccfb5c8ba8a56",
+      "conclusion": "通过",
+      "approved_at": "2026-12-16"
     }
   ],
   "increment": {
-    "base": "2f5ab0eda009a91b7658c065f18a9c310cd5c192",
-    "commits": 3,
-    "files": 27,
+    "base": "dab02725b6e834b3a4a7235e40255c24fffc3550",
+    "commits": 1,
+    "files": 9,
     "package_json_and_bun_lock_changed": false,
-    "method": "full src diff screened for URLs, fetch/XHR, eval/Function, HTML injection, postMessage, dynamic import, WebSocket, storage; new sponsor preset and Google Ultra quota change read",
+    "tree": "50ebcd241ce2c63108d23b76d11a7fc270d14863",
+    "approved_baseline": {
+      "version": "v1.29.8",
+      "commit": "dab02725b6e834b3a4a7235e40255c24fffc3550",
+      "central_repository_commit": "dca1ed8765dcccc8fc5dc402fc33d904e9296036",
+      "review_result_sha256": "a989ffa01d95269f37713b9720bf85261c95761725609de6a4f4014e26873065"
+    },
+    "method": "Read the sponsor preset and seven locale diffs. Traced affected requests through the unchanged form and management API client.",
     "findings": [
-      "New sponsor quick-fill preset ModelGo (api.modelgo.ai, affiliate link) built like the existing sponsor presets; it only fills base URLs into provider config the user adds, usage check disabled.",
-      "Google Ultra quota lookup now calls the account-level v1alpha:getUsagePerUserQuota through the CPA api-call proxy.",
-      "No new direct network calls; dependencies unchanged."
+      "The standard and mainland provider URLs changed. The API key comes from the corresponding provider entry. No new background transfer or install step was introduced."
     ]
   }
 }

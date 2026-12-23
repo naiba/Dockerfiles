@@ -1,47 +1,49 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.35",
-  "commit": "fb3ba1e15de80ffc2465c635ce82f8e4fe70fe0d",
+  "version": "v8.1.36",
+  "commit": "49290bdec9e0eb8fb5b0f7c37300e1de2c404daa",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.34",
-    "commit": "d5188c8374c4d56b4981921ce016b9be9680dd3b",
-    "central_repository_commit": "947c5106b68e856d5bcd0436ea9ef2b2930c8eac",
-    "review_result_sha256": "c2def17c894848b5ff1a6d2052b29db9298f13c682a3166c46570a135f4a9e5a"
+    "version": "v8.1.35",
+    "commit": "fb3ba1e15de80ffc2465c635ce82f8e4fe70fe0d",
+    "central_repository_commit": "dca1ed8765dcccc8fc5dc402fc33d904e9296036",
+    "review_result_sha256": "4533c9f4b5c1f318e50c9c4f2787c71bda470656249c72ff1e1d115039404679"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.35",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.36",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "509455ddb6418ee7eae395543668a764a0771629"
+    "tree": "6f350efdc35d007a55942e7456033a6403732747"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "No changes to the CGO plugin host, native loader, built-in plugins or panel. The new unsafe.String call in session identity derivation provides a read-only view of JSON bytes."
+    "cgo_review": "CGO plugin host, native loader and built-in plugins unchanged. The panel has a separate incremental review."
   },
   "coverage": {
-    "commits": 6,
-    "changed_paths": 24,
-    "non_test_paths": 19,
-    "non_test_additions": 2038,
-    "non_test_deletions": 436,
-    "non_test_go_diff_lines": 2422,
-    "sorted_paths_lf_sha256": "039fbbd90286eb58760192b5f5f4d859179d3f553fcbff5177aa6f23ee52cbed",
-    "method": "Matched the complete Git tree delta to the official comparison and verified 42 raw blobs. Reconstructed 23 patches byte for byte. The remaining test patch matched after reconciling two displayed control escapes at sdk/cliproxy/session/identity_issue9231_test.go:701 with raw blob c2e07999234be16a7e55cb3b35bef742cbb06880. Reviewed all 19 non-test changes."
+    "commits": 13,
+    "changed_paths": 79,
+    "non_test_paths": 51,
+    "non_test_additions": 2256,
+    "non_test_deletions": 330,
+    "verified_raw_blobs": 149,
+    "reconstructed_patches": 79,
+    "sorted_paths_lf_sha256": "797944ef71f4e0d05ed156a0c1e994dbc84122efa988b368d6874b313fb59184",
+    "non_test_go_diff_lines": 2452,
+    "method": "Matched the complete Git tree delta to the official comparison. Verified raw Git blob IDs, reconstructed every patch byte for byte and read all non-test changes including one JSON fixture."
   },
   "semantic_findings": [
-    "Non-streaming error logs can stream deferred request bodies from memory or temporary log parts. The downstream and aggregate upstream captures each have a 32 MiB limit. Upstream capture retains up to 16 attempts.",
-    "Formatted logs retain sensitive header masking and can include request bodies. Forced error logs with full logging disabled stay local. With full logging and Home enabled, the existing Home client can forward copied request headers, request ID and log text to its request-log queue.",
-    "Session derivation streams normalized instructions, caller scope, first user input and optional resource data into SHA-256. Media references are hashed as data. The resulting ID enters request and option metadata.",
-    "Standalone routes excluding Antigravity skip payload classification. Home and Antigravity routes classify request material and retain previous attempts when reusing a context. Bound material restricts credential failover.",
-    "Codex WebSocket retries reuse the original response.create frame with the selected upstream URL and auth. The README sponsor links and two static SVG images are outside the runtime image."
+    "Antigravity Unified OAuth uses Google authorization with PKCE and a loopback callback. When a refresh token is available and cloud-platform or userinfo.email is missing, the client requests a refresh without an explicit scope at oauth2.googleapis.com/token. Credential metadata selects the client for later refreshes.",
+    "Unified credentials add the consumer account track to existing provider requests. Management API auto-injection checks HTTPS, the Cloud Code host, any Host override and the /v1internal prefix. Redirects outside that scope remove the injected header.",
+    "Codex sends the finalized JSON document to the selected Responses endpoint. A rejected zstd request with HTTP 400 or 415 can retry once without compression at the original URL. Streaming scans read session markers, tool kinds and usage metadata locally.",
+    "Full request logging can stream bodies to existing local log parts or forward logs and copied headers to the configured Home client. Deferred upstream body capture retains the 32 MiB aggregate limit. Request header masking remains in place.",
+    "Claude and Copilot model metadata, tool selection, optional fallback, client headers and model ordering change without introducing a new destination or executable."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "go.mod and go.sum are byte-identical to the approved baseline. The central Dockerfile, plugin and management panel pins are unchanged."
+    "note": "go.mod and go.sum are byte-identical to the approved baseline. The central Dockerfile and plugin pins are unchanged. See management-center-review-result.json for the panel update."
   },
   "other_upstreams": [
     {
@@ -66,17 +68,17 @@
       "repository": "ygq-future/cpa-workbuddy",
       "version": "v0.2.0",
       "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
-      "version": "v1.29.8",
-      "commit": "dab02725b6e834b3a4a7235e40255c24fffc3550",
-      "conclusion": "无新版"
+      "version": "v1.29.9",
+      "commit": "98adea3111c90721ad458d7c9b547376e2829b9e",
+      "conclusion": "通过"
     }
   ],
   "limitations": [
-    "Static malicious-code and dependency review for the central Linux image. Verified test file identities and patches only. No local build, upstream tests or service execution.",
+    "Static malicious-code and dependency review of the central Linux image. Test files checked for identity and patch completeness only. No local builds, tests or service execution.",
     "Runtime configuration, external plugins and the behavior of configured Home and provider services are outside this source review."
   ]
 }

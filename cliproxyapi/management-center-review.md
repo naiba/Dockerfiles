@@ -2,6 +2,16 @@
 
 CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库改为在镜像构建时，从固定 SHA 的源码构建面板，放到 `/app/static/management.html`。部署时必须设置 `management.disable-auto-update-panel: true`：面板文件已存在、又关闭了自动更新时，CPA 不会再从网络下载。
 
+## Cli-Proxy-API-Management-Center v1.29.9（增量）
+
+**通过**。[正式版 v1.29.9](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/releases/tag/v1.29.9) 的标签直接指向 [`98adea3111c90721ad458d7c9b547376e2829b9e`](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/commit/98adea3111c90721ad458d7c9b547376e2829b9e)。以下路径和行号均对应此提交。
+
+[相对 v1.29.8 的增量](https://github.com/router-for-me/Cli-Proxy-API-Management-Center/compare/dab02725b6e834b3a4a7235e40255c24fffc3550...98adea3111c90721ad458d7c9b547376e2829b9e)包含 1 个提交、9 个文件。已比对两端完整 Git 树，核对 18 个 Git blob 并逐字节重建全部补丁。已阅读服务商预设和七份翻译的改动。另有一份测试文件。`package.json` 和 `bun.lock` 均未变。
+
+- **线路选择**　`src/features/providers/sponsor.ts:8–33,45–78,145–191` 将 APIKEY.FUN 的全球和大陆线路分别改为 `https://ai.api.tm` 和 `https://slb.api.tm`。表单 `sheets/forms/SponsorProviderForm.tsx:473–493` 显示可选地址。已有配置按协议地址匹配，未新增自动迁移旧地址的逻辑。
+- **密钥去向**　用户打开模型发现或点击用量查询后，表单通过 `sheets/forms/useModelDiscovery.ts:84–165` 或 `sheets/forms/useSponsorUsageCheck.ts:66–125` 调用 `src/services/api/apiCall.ts:79–85`。CPA 经 `/requests/api-call` 代理请求。用量查询将该服务商密钥作为 Bearer 令牌发往所选线路的 `/v1/usage`。若大陆线路请求抛出异常，会用同一密钥尝试全球线路。收到非 2xx 状态码则直接返回错误。未发现新增的后台传输，未独立核验第三方域名归属或服务端行为。
+- **附件核验**　下载的官方 `management.html` 共 4,101,385 字节，SHA-256 为 `63930daf9177d0796772922d5192db6db75cada7b6415b529a4a21c0fb5e675a`，与发布记录一致。未在本地运行或构建上游代码。镜像构建时，Dockerfile 要求从固定源码生成的 HTML 与该摘要一致。
+
 ## Cli-Proxy-API-Management-Center v1.29.8（增量）
 
 结论：**通过**。
@@ -65,8 +75,4 @@ CPA 默认每 3 小时从 GitHub 下载最新的 `management.html`。本仓库�
 
 ## 维护
 
-每次"再来"同时检查面板的最新正式版：
-1. tag 解析到完整 SHA，与 workflow 中的 `MANAGEMENT_CENTER_COMMIT` 比对。
-2. 有新版就审增量；`bun.lock` 变化时用 `bun_lock_registry_check.py` 只核对新增或变化的条目，并确认是否引入新的安装脚本。
-3. 本地用 Node + bun 构建，与 release 附件的 digest 比对。
-4. 审查通过后，更新 workflow 里的 tag、commit 和 `MANAGEMENT_CENTER_SHA256`。
+核对最新正式版的标签、完整提交和附件摘要。按已批准的提交审查源码增量，依赖有变化时核对来源、选中版本和安装脚本。通过后同步工作流中的标签、提交和 `MANAGEMENT_CENTER_SHA256`，跟踪双架构构建的摘要校验结果。
