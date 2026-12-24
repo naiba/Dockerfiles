@@ -52,9 +52,9 @@
     },
     {
       "repository": "nicholas-fedor/watchtower",
-      "version": "v1.25.1",
-      "commit": "1293c2992939d07eb1ea4c14b5044da97784753e",
-      "conclusion": "暂缓"
+      "version": "v1.26.0",
+      "commit": "8debbc3270fad46386fa5e432906f13f4ef1e88e",
+      "conclusion": "通过"
     },
     {
       "repository": "ygq-future/antigravity-priority",

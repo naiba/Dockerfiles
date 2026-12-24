@@ -1,3 +1,20 @@
+# Watchtower v1.26.0 中央交付增量审查
+
+**通过**。仅限中央源码白名单、固定 Go 构建镜像与 scratch 运行环境。[已批准的 v1.25.1](https://github.com/naiba/Dockerfiles/blob/39a849a8526946f5a0697352594375e7a41ebb7c/watchtower/incremental-review-evidence.json) 为 `1293c2992939d07eb1ea4c14b5044da97784753e`。[正式版 v1.26.0](https://github.com/nicholas-fedor/watchtower/releases/tag/v1.26.0) 的附注标签对象 `999432526974bab58b87befe8c27479d40a308c5` 解引用到 [`8debbc3270fad46386fa5e432906f13f4ef1e88e`](https://github.com/nicholas-fedor/watchtower/commit/8debbc3270fad46386fa5e432906f13f4ef1e88e)。
+
+[官方比较](https://github.com/nicholas-fedor/watchtower/compare/1293c2992939d07eb1ea4c14b5044da97784753e...8debbc3270fad46386fa5e432906f13f4ef1e88e) 共 115 个提交，文件列表在 300 项处截断。对比两端完整文件树的对象和模式，得到 455 个变更路径，改名两端分别计数。核对构建输入的 Git blob，按调用链阅读 94 个 Go 文件的 11,078 行增删，另核对移除的 Swagger 生成文件与指令。
+
+- `cmd/root.go:403–404` 仅在配置签名策略且非健康检查时加载策略。`internal/container/image/trust/policy.go:232` 和 `sigstore.go:174,868,1023–1033` 读取指定的策略、公钥和信任根。需要公共根时从 Sigstore 默认 TUF 源 `https://tuf-repo-cdn.sigstore.dev` 获取元数据及信任根，HTTP 超时 30 秒，关闭本地缓存，内存缓存 24 小时。
+- `internal/container/image/signature.go:75` 按镜像或指定签名仓库获取拉取凭据。`internal/registry/digest/repository.go:117–223,275–401` 沿用认证挑战、重定向目标和原主机重试，读取清单、引用及内容。`created.go:872–916` 显式处理 302/307 时只在协议和主机一致时转发授权头。未发现执行签名载荷的路径。
+- `internal/api/routes/openapi.go:53–55,94,208` 和 `update.go:41` 在 Fiber 上注册 Huma 操作，保留受保护接口的鉴权和超时。事件流单独校验令牌。接口描述在本地生成，关闭 Huma 默认文档路由。
+- `internal/container/client/client.go:849` 和 `internal/update/schedule/start_trigger.go:170` 通过 Docker 事件、配置和过滤器选择启动时更新的容器。容器标签可影响调度、已停止容器的处理、清理、通知及签名要求。`internal/update/restart/replacement.go:100,225,309,357` 和 `selfupdate/orphan_recovery.go:159` 在替换中断后可继续恢复，涉及移除未启用的替代实例、恢复旧名、修改重启策略或启动替代实例。
+- `internal/observability/notify/notifier.go:331` 和 `send.go:156,190` 把通知发送给已配置的服务，内容可含镜像、容器名及错误。Shoutrrr 新增的 Fluxer、Healthchecks 使用配置主机，选择 Watchgoose 时向 `https://watchgoose.com/ping/` 下的检查地址发送消息。
+- 核对 30 项新增和 25 项升级依赖的来源、版本与校验和。静态导入范围涉及其中 53 项，按敏感调用追踪了信任根下载、Rekor 解析、通知、网络路由与文件操作。未发现恶意代码或恶意依赖的证据。
+
+Go 1.27.5、构建镜像摘要与源码白名单未变。仅做静态核验，导入范围按文件和构建条件估算，未在本地构建、执行或测试上游。详见[增量证据](incremental-review-evidence.json)与[批准记录](review-approval.json)。
+
+---
+
 # Watchtower v1.25.1 构建镜像更新
 
 **通过**。沿用[已批准的 v1.25.1 源码与依赖审查](https://github.com/naiba/Dockerfiles/blob/569f3819a75c33bde02cd22ed2905f99b051c869/watchtower/incremental-review-evidence.json)，上游仍为 `1293c2992939d07eb1ea4c14b5044da97784753e`。
