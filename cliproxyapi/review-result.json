@@ -1,49 +1,47 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.36",
-  "commit": "49290bdec9e0eb8fb5b0f7c37300e1de2c404daa",
+  "version": "v8.1.37",
+  "commit": "8dbe34fb595ef135f4b025807eb35d9c857e0dba",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.35",
-    "commit": "fb3ba1e15de80ffc2465c635ce82f8e4fe70fe0d",
-    "central_repository_commit": "dca1ed8765dcccc8fc5dc402fc33d904e9296036",
-    "review_result_sha256": "4533c9f4b5c1f318e50c9c4f2787c71bda470656249c72ff1e1d115039404679"
+    "version": "v8.1.36",
+    "commit": "49290bdec9e0eb8fb5b0f7c37300e1de2c404daa",
+    "central_repository_commit": "a15cde96e30c5cc79ff1fcde48feda2be6ec1b3e",
+    "review_result_sha256": "69de4244dc051c30064f6d6f70d73566b1d7f56760bd6193cbc949f22e511851"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.36",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.37",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "6f350efdc35d007a55942e7456033a6403732747"
+    "tree": "8dbe34fb595ef135f4b025807eb35d9c857e0dba"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "CGO plugin host, native loader and built-in plugins unchanged. The panel has a separate incremental review."
+    "cgo_review": "The CGO plugin host and native loader are unchanged. The cpa-workbuddy plugin has a separate incremental review."
   },
   "coverage": {
     "commits": 13,
-    "changed_paths": 79,
-    "non_test_paths": 51,
-    "non_test_additions": 2256,
-    "non_test_deletions": 330,
-    "verified_raw_blobs": 149,
-    "reconstructed_patches": 79,
-    "sorted_paths_lf_sha256": "797944ef71f4e0d05ed156a0c1e994dbc84122efa988b368d6874b313fb59184",
-    "non_test_go_diff_lines": 2452,
-    "method": "Matched the complete Git tree delta to the official comparison. Verified raw Git blob IDs, reconstructed every patch byte for byte and read all non-test changes including one JSON fixture."
+    "changed_paths": 68,
+    "non_test_paths": 56,
+    "non_test_additions": 1245,
+    "non_test_deletions": 565,
+    "verified_raw_blobs": 130,
+    "reconstructed_patches": 68,
+    "sorted_paths_lf_sha256": "8dd67b95ad739b596bef71d2ec11ec17187b53f48b74fee152af53cc65cc2aa3",
+    "non_test_go_diff_lines": 1487,
+    "method": "Compared both full Git trees with the official file list. Verified raw blob IDs and reconstructed all patches byte for byte. Reviewed non-test changes, grouping repeated context and logging edits."
   },
   "semantic_findings": [
-    "Antigravity Unified OAuth uses Google authorization with PKCE and a loopback callback. When a refresh token is available and cloud-platform or userinfo.email is missing, the client requests a refresh without an explicit scope at oauth2.googleapis.com/token. Credential metadata selects the client for later refreshes.",
-    "Unified credentials add the consumer account track to existing provider requests. Management API auto-injection checks HTTPS, the Cloud Code host, any Host override and the /v1internal prefix. Redirects outside that scope remove the injected header.",
-    "Codex sends the finalized JSON document to the selected Responses endpoint. A rejected zstd request with HTTP 400 or 415 can retry once without compression at the original URL. Streaming scans read session markers, tool kinds and usage metadata locally.",
-    "Full request logging can stream bodies to existing local log parts or forward logs and copied headers to the configured Home client. Deferred upstream body capture retains the 32 MiB aggregate limit. Request header masking remains in place.",
-    "Claude and Copilot model metadata, tool selection, optional fallback, client headers and model ordering change without introducing a new destination or executable."
+    "Claude prompt IDs are derived locally from credential scope, session ID and message text. The fallback API key is hashed before it contributes to the scope. The existing billing field receives a derived UUID.",
+    "Auth classification and Claude device metadata share a lock. Request IDs propagate through reasoning, signature and replay logs. Antigravity cancellation logs include the model, account index, status, phase and timing.",
+    "Gemini and Antigravity adjust thought signature handling for parallel calls. The updated Devin catalog generator is outside the server entry point. No new executable or outbound target in the server delta."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "go.mod and go.sum are byte-identical to the approved baseline. The central Dockerfile and plugin pins are unchanged. See management-center-review-result.json for the panel update."
+    "note": "go.mod and go.sum are unchanged. The Dockerfile, management panel and antigravity-priority pins are unchanged. See plugins-review-result.json for cpa-workbuddy."
   },
   "other_upstreams": [
     {
@@ -56,7 +54,7 @@
       "repository": "nicholas-fedor/watchtower",
       "version": "v1.25.1",
       "commit": "1293c2992939d07eb1ea4c14b5044da97784753e",
-      "conclusion": "无新版"
+      "conclusion": "暂缓"
     },
     {
       "repository": "ygq-future/antigravity-priority",
@@ -66,15 +64,15 @@
     },
     {
       "repository": "ygq-future/cpa-workbuddy",
-      "version": "v0.2.0",
-      "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
-      "conclusion": "无新版"
+      "version": "v0.2.1",
+      "commit": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
+      "conclusion": "通过"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
       "version": "v1.29.9",
       "commit": "98adea3111c90721ad458d7c9b547376e2829b9e",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     }
   ],
   "limitations": [

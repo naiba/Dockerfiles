@@ -59,11 +59,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.2.0",
-      "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
+      "tag": "v0.2.1",
+      "commit": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
       "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-22",
+      "approved_at": "2026-12-24",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -104,23 +104,28 @@
           "commit": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
           "conclusion": "通过",
           "approved_at": "2026-12-18"
+        },
+        {
+          "tag": "v0.2.0",
+          "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
+          "conclusion": "通过",
+          "approved_at": "2026-12-22"
         }
       ],
       "increment": {
-        "base": "2c159823a9c0687b9d59ca540b201cabc857f4f8",
-        "tree": "09024636e41a65e131304f8c2bc3f88370aab9ee",
-        "files": 15,
-        "commits": 2,
-        "non_test_files": 11,
-        "non_test_additions": 140,
-        "non_test_deletions": 318,
+        "base": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
+        "tree": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
+        "files": 22,
+        "commits": 4,
+        "non_test_files": 15,
+        "non_test_additions": 477,
+        "non_test_deletions": 51,
         "go_mod_sum_changed": false,
-        "method": "Matched the complete Git tree delta to the official comparison, verified all 29 raw Git blobs and reconstructed all 15 patches byte for byte. Read all non-test changes and traced the affected host callbacks.",
+        "method": "Compared both complete Git trees and the release comparison. Verified 39 Git blobs, reconstructed 22 patches and read the non-test delta including the embedded management page.",
         "findings": [
-          "International check-in replaces the growth heatmap probe and synthetic /v2/report event with the billing status and daily check-in calls. Requests use the existing host.http.do callback and fixed site endpoints.",
-          "International check-in uses a desktop User-Agent. Three international credit queries add Accept-Language: en. Authentication headers, token refresh and host.auth.save retain their existing destinations.",
-          "The panel posts an account index or site filter to the same-origin /checkin route. The /daily-bonus management route is removed. Batch operations filter accounts by site before refreshing credentials.",
-          "Scheduled submissions recheck the account and time window. No new file destinations, command execution or dependencies."
+          "The optional per-account credit guard defaults to zero. Paid requests can refresh billing data through the existing host account and HTTP callbacks. Refresh failures can log account ID, model and error to the host.",
+          "The management page submits the threshold and cache TTL to its existing same-origin config route. The plugin display name changes to CPA WorkBuddy.",
+          "Scheduled check-ins save a timestamp and summary, potentially including an error, to data/cpa-workbuddy/scheduler.json or CPA_WORKBUDDY_SCHEDULER_PATH via a mode 0600 file and rename. No new request host or executable."
         ],
         "local_verification": "Static source review only. No local build, plugin execution or upstream tests."
       }

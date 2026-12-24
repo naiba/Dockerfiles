@@ -45,6 +45,18 @@
 2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
 3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
 
+## cpa-workbuddy v0.2.1（增量）
+
+**通过**。基线为中央提交 `a15cde96e30c5cc79ff1fcde48feda2be6ec1b3e` 已批准的 v0.2.0（`30d28ea89e8ac0fa1db196adb67e30525f1d3d6d`）。[正式版 v0.2.1](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.2.1) 的轻量标签指向 [`ebd6b0c8255a894e5dd3bbaac695840fb3e16e43`](https://github.com/ygq-future/cpa-workbuddy/commit/ebd6b0c8255a894e5dd3bbaac695840fb3e16e43)。两端完整 Git 树与[官方变更清单](https://github.com/ygq-future/cpa-workbuddy/compare/30d28ea89e8ac0fa1db196adb67e30525f1d3d6d...ebd6b0c8255a894e5dd3bbaac695840fb3e16e43)一致。4 个提交涉及 22 个文件，39 个 Git blob 和 22 个补丁均已逐字节核对。15 个非测试文件共新增 477 行、删除 51 行。
+
+下列路径均相对该提交的 `internal/workbuddy/`。
+
+- `chat.go:143` 与 `quota_guard.go:42–152` 在付费请求前按账号检查积分，阈值默认为 0，保护关闭。启用时，缓存过期会通过宿主账号列表或当前凭据调用 `billing.go:325–356,409–445` 原有的额度查询与刷新流程。刷新失败时可向宿主日志写入账号 ID、模型和错误信息。
+- `assets/panel.html:3651,5075–5125,5211` 将阈值和缓存时长提交到原有同源配置接口。插件显示名称改为 CPA WorkBuddy。
+- `scheduler.go:217,323–344,369–387` 和 `scheduler_state.go:24–110` 新增本地签到记录。默认在 `data/cpa-workbuddy/scheduler.json` 保存版本、时间和汇总，汇总可含错误文本。可用 `CPA_WORKBUDDY_SCHEDULER_PATH` 指定路径。写入同目录的 0600 文件后重命名，启动时读取。
+
+`go.mod`、`go.sum` 和 c-shared 构建入口未变。未发现新增外发主机或命令执行。未运行上游代码或测试。
+
 ## cpa-workbuddy v0.2.0（增量）
 
 **通过**。[正式版 v0.2.0](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.2.0) 的轻量标签指向 [`30d28ea89e8ac0fa1db196adb67e30525f1d3d6d`](https://github.com/ygq-future/cpa-workbuddy/commit/30d28ea89e8ac0fa1db196adb67e30525f1d3d6d)。基线为中央提交 `bc27e8342084076dfb3af85a58d5e6b7888e3c8a` 已批准的 v0.1.9。两端完整 Git 树与[官方变更清单](https://github.com/ygq-future/cpa-workbuddy/compare/2c159823a9c0687b9d59ca540b201cabc857f4f8...30d28ea89e8ac0fa1db196adb67e30525f1d3d6d) 一致。2 个提交涉及 15 个文件，核验了 29 个 Git blob，全部补丁重建结果与目标逐字节一致。已阅读 11 个非测试文件的增量，共新增 140 行、删除 318 行。
