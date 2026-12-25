@@ -59,11 +59,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.2.1",
-      "commit": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
+      "tag": "v0.2.2",
+      "commit": "586028d4a4b7eb9bf9757e48bf9a41694b7e6b55",
       "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-24",
+      "approved_at": "2026-12-25",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -110,22 +110,28 @@
           "commit": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
           "conclusion": "通过",
           "approved_at": "2026-12-22"
+        },
+        {
+          "tag": "v0.2.1",
+          "commit": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
+          "conclusion": "通过",
+          "approved_at": "2026-12-24"
         }
       ],
       "increment": {
-        "base": "30d28ea89e8ac0fa1db196adb67e30525f1d3d6d",
-        "tree": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
-        "files": 22,
-        "commits": 4,
-        "non_test_files": 15,
-        "non_test_additions": 477,
-        "non_test_deletions": 51,
+        "base": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
+        "tree": "ab27f5bb74d902ab198de81b67573b18b824900e",
+        "files": 18,
+        "commits": 5,
+        "non_test_files": 13,
+        "non_test_additions": 938,
+        "non_test_deletions": 75,
         "go_mod_sum_changed": false,
-        "method": "Compared both complete Git trees and the release comparison. Verified 39 Git blobs, reconstructed 22 patches and read the non-test delta including the embedded management page.",
+        "method": "Compared both complete Git trees with the official file list. Verified 32 Git blobs, reconstructed 18 patches and read all non-test changes including the embedded management page.",
         "findings": [
-          "The optional per-account credit guard defaults to zero. Paid requests can refresh billing data through the existing host account and HTTP callbacks. Refresh failures can log account ID, model and error to the host.",
-          "The management page submits the threshold and cache TTL to its existing same-origin config route. The plugin display name changes to CPA WorkBuddy.",
-          "Scheduled check-ins save a timestamp and summary, potentially including an error, to data/cpa-workbuddy/scheduler.json or CPA_WORKBUDDY_SCHEDULER_PATH via a mode 0600 file and rename. No new request host or executable."
+          "block_paid_after_free defaults to false. The guard uses the account model snapshot to block previously free models that now cost credits. The same snapshot stores manual approvals.",
+          "Both management buttons send only the model to the same-origin allow-paid route, so the host can save approvals for every account currently blocking that model. Resolving accounts may refresh credentials at the existing site.",
+          "Check-in progress and errors use the existing host log and scheduler state file. No new outbound host, file destination or command execution."
         ],
         "local_verification": "Static source review only. No local build, plugin execution or upstream tests."
       }

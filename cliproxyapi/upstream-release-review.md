@@ -14,4 +14,4 @@
 
 ## 依赖与交付范围
 
-`go.mod`、`go.sum` 和中央 Dockerfile 未变。在 Debian trixie 上以 CGO 编译 `./cmd/server/`，目标为 linux/amd64 和 linux/arm64。[内置插件](plugins-review.md) 中 cpa-workbuddy v0.2.1 已单独审查，antigravity-priority 和[管理面板](management-center-review.md) 不变。Go 测试仅核对身份和补丁。未在本地构建、运行上游代码或执行测试。详见[审查记录](review-result.json)。
+`go.mod`、`go.sum` 和中央 Dockerfile 未变。在 Debian trixie 上以 CGO 编译 `./cmd/server/`，目标为 linux/amd64 和 linux/arm64。[内置插件](plugins-review.md) 中 cpa-workbuddy v0.2.2 已单独审查，antigravity-priority 和[管理面板](management-center-review.md) 不变。Go 测试仅核对身份和补丁。未在本地构建、运行上游代码或执行测试。详见[审查记录](review-result.json)。
