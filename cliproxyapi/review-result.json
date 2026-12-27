@@ -1,47 +1,48 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.37",
-  "commit": "8dbe34fb595ef135f4b025807eb35d9c857e0dba",
+  "version": "v8.1.38",
+  "commit": "41c5a700726273757b3b754fea054f6ebc31e68d",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.36",
-    "commit": "49290bdec9e0eb8fb5b0f7c37300e1de2c404daa",
-    "central_repository_commit": "a15cde96e30c5cc79ff1fcde48feda2be6ec1b3e",
-    "review_result_sha256": "69de4244dc051c30064f6d6f70d73566b1d7f56760bd6193cbc949f22e511851"
+    "version": "v8.1.37",
+    "commit": "8dbe34fb595ef135f4b025807eb35d9c857e0dba",
+    "central_repository_commit": "2978c35c1aa0f31ea3867b294d9b02bb193d4980",
+    "review_result_sha256": "d9b83bb0012b3e95d2dbba6ba85628388ec5badc5ef5c53c46e05495268ad679"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.37",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.38",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "8dbe34fb595ef135f4b025807eb35d9c857e0dba"
+    "tree": "467a6455ada55921479b45a1786c97dfbf74c739"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "The CGO plugin host and native loader are unchanged. The cpa-workbuddy plugin has a separate incremental review."
+    "cgo_review": "The plugin HTTP bridge observes upstream destinations. The c-shared inputs and native loader are unchanged."
   },
   "coverage": {
     "commits": 13,
-    "changed_paths": 68,
-    "non_test_paths": 56,
-    "non_test_additions": 1245,
-    "non_test_deletions": 565,
-    "verified_raw_blobs": 130,
-    "reconstructed_patches": 68,
-    "sorted_paths_lf_sha256": "8dd67b95ad739b596bef71d2ec11ec17187b53f48b74fee152af53cc65cc2aa3",
-    "non_test_go_diff_lines": 1487,
-    "method": "Compared both full Git trees with the official file list. Verified raw blob IDs and reconstructed all patches byte for byte. Reviewed non-test changes, grouping repeated context and logging edits."
+    "changed_paths": 112,
+    "non_test_paths": 63,
+    "non_test_additions": 2949,
+    "non_test_deletions": 511,
+    "verified_raw_blobs": 206,
+    "reconstructed_patches": 112,
+    "sorted_paths_lf_sha256": "030ca932eaa45a3e77bcd6d0c409316aa2ab5f4c5a2d2c3d96c193ed288e0c23",
+    "non_test_go_diff_lines": 3445,
+    "method": "Matched both complete Git trees to the official comparison. Verified raw blob IDs and reconstructed every patch byte for byte. Reviewed all non-test changes and traced credential, session and usage data flows."
   },
   "semantic_findings": [
-    "Claude prompt IDs are derived locally from credential scope, session ID and message text. The fallback API key is hashed before it contributes to the scope. The existing billing field receives a derived UUID.",
-    "Auth classification and Claude device metadata share a lock. Request IDs propagate through reasoning, signature and replay logs. Antigravity cancellation logs include the model, account index, status, phase and timing.",
-    "Gemini and Antigravity adjust thought signature handling for parallel calls. The updated Devin catalog generator is outside the server entry point. No new executable or outbound target in the server delta."
+    "The usage queue now includes the last observed upstream origin, endpoint and transport for HTTP, WebSocket and relay requests, including plugin HTTP calls. Subscribers and configured Home can receive these fields. They exclude URL user info, query strings, fragments, headers and bodies.",
+    "Antigravity Unified OAuth can retry a scope refusal at the existing Google token endpoint without auth/aicode. Account track is selected from credential metadata. The executor limits its automatic track header to HTTPS Cloud Code v1internal requests.",
+    "Codex and MuseCode selection use a digest of the downstream principal. Antigravity can derive a session UUID from system instructions. Home dispatch can replace an existing generic session header. Claude date pins reuse the existing session store.",
+    "Claude request summaries drive header selection. Gemini compatibility translation carries thinking text and signatures between the client and configured upstream. Responses streaming filters refusal details. No new external destination or command execution identified."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "go.mod and go.sum are unchanged. The Dockerfile, management panel and antigravity-priority pins are unchanged. See plugins-review-result.json for cpa-workbuddy."
+    "note": "go.mod, go.sum, central Dockerfile, both plugin pins and the management panel pin are unchanged."
   },
   "other_upstreams": [
     {
@@ -54,7 +55,7 @@
       "repository": "nicholas-fedor/watchtower",
       "version": "v1.26.0",
       "commit": "8debbc3270fad46386fa5e432906f13f4ef1e88e",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "ygq-future/antigravity-priority",
@@ -66,7 +67,7 @@
       "repository": "ygq-future/cpa-workbuddy",
       "version": "v0.2.2",
       "commit": "586028d4a4b7eb9bf9757e48bf9a41694b7e6b55",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
