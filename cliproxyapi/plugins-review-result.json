@@ -59,11 +59,11 @@
     {
       "id": "cpa-workbuddy",
       "repository": "ygq-future/cpa-workbuddy",
-      "tag": "v0.2.2",
-      "commit": "586028d4a4b7eb9bf9757e48bf9a41694b7e6b55",
+      "tag": "v0.2.3",
+      "commit": "c7386f8a34fb6d684c86908d658bb1f7db7495da",
       "ref_type": "lightweight tag",
       "conclusion": "通过",
-      "approved_at": "2026-12-25",
+      "approved_at": "2026-12-28",
       "build": "go build -trimpath -buildmode=c-shared -ldflags=\"-s -w\" ./cmd/cpa-workbuddy (CGO_ENABLED=1, GOTOOLCHAIN=local, GOFLAGS=-mod=readonly)",
       "coverage": {
         "packages": 4,
@@ -116,22 +116,27 @@
           "commit": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
           "conclusion": "通过",
           "approved_at": "2026-12-24"
+        },
+        {
+          "tag": "v0.2.2",
+          "commit": "586028d4a4b7eb9bf9757e48bf9a41694b7e6b55",
+          "conclusion": "通过",
+          "approved_at": "2026-12-25"
         }
       ],
       "increment": {
-        "base": "ebd6b0c8255a894e5dd3bbaac695840fb3e16e43",
-        "tree": "ab27f5bb74d902ab198de81b67573b18b824900e",
-        "files": 18,
-        "commits": 5,
-        "non_test_files": 13,
-        "non_test_additions": 938,
-        "non_test_deletions": 75,
+        "base": "586028d4a4b7eb9bf9757e48bf9a41694b7e6b55",
+        "tree": "1373d438eaf865f5a0f344c67f2e0bd2e25ec827",
+        "files": 11,
+        "commits": 3,
+        "non_test_files": 10,
+        "non_test_additions": 261,
+        "non_test_deletions": 47,
         "go_mod_sum_changed": false,
-        "method": "Compared both complete Git trees with the official file list. Verified 32 Git blobs, reconstructed 18 patches and read all non-test changes including the embedded management page.",
+        "method": "Matched both complete Git trees to the comparison, verified 21 Git blobs, reconstructed all 11 patches and reviewed non-test changes including the embedded panel.",
         "findings": [
-          "block_paid_after_free defaults to false. The guard uses the account model snapshot to block previously free models that now cost credits. The same snapshot stores manual approvals.",
-          "Both management buttons send only the model to the same-origin allow-paid route, so the host can save approvals for every account currently blocking that model. Resolving accounts may refresh credentials at the existing site.",
-          "Check-in progress and errors use the existing host log and scheduler state file. No new outbound host, file destination or command execution."
+          "With block_paid_after_free enabled, the guard can read enabled WorkBuddy accounts through host.auth.list and host.auth.get. Its peer cache keeps account IDs, sites and model snapshots without login tokens.",
+          "The guard can block paid fallback across accounts sharing a model name. The toolbar reuses same-origin dashboard and usage requests. No new outbound host, persistence target or command execution."
         ],
         "local_verification": "Static source review only. No local build, plugin execution or upstream tests."
       }

@@ -45,6 +45,17 @@
 2. **启动时拉规则：** 即使 Prompt Guard 关闭，只要本地还没有规则，启动时也会拉取一次 `phrases.json`。这是纯 GET，不带业务数据，结果存下来但不生效；GitHub 能看到出口 IP 和 User-Agent。
 3. **预热（默认关闭）：** 开启后会用随机提示词向 Antigravity 发真实的 generateContent 请求，消耗额度。
 
+## cpa-workbuddy v0.2.3（增量）
+
+**通过**。中央提交 `b5f235c91b270c54b3a0016d6ab01db61efe0539` 已批准 v0.2.2（`586028d4a4b7eb9bf9757e48bf9a41694b7e6b55`）。[正式版 v0.2.3](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.2.3) 的轻量标签指向 [`c7386f8a34fb6d684c86908d658bb1f7db7495da`](https://github.com/ygq-future/cpa-workbuddy/commit/c7386f8a34fb6d684c86908d658bb1f7db7495da)。两端完整 Git 树与[官方变更清单](https://github.com/ygq-future/cpa-workbuddy/compare/586028d4a4b7eb9bf9757e48bf9a41694b7e6b55...c7386f8a34fb6d684c86908d658bb1f7db7495da)一致。3 个提交涉及 11 个文件，已核对 21 个 Git blob，逐字节重建全部补丁。10 个非测试文件共新增 261 行、删除 47 行。
+
+以下路径均相对该提交的 `internal/workbuddy/`。
+
+- **跨账号付费拦截**　`config.go:56` 的 `block_paid_after_free` 默认关闭。启用后，`free_model_guard.go:43–125,152–197` 可通过 `host_client.go:55–85,122–155` 的宿主回调列举 WorkBuddy 账号，跳过禁用项并读取凭据。跨账号缓存只保留账号 ID、站点和模型快照，不保存登录令牌。若同名模型从免费转为付费且未获放行，可返回 HTTP 429，避免故障转移时使用其他付费账号。无站点前缀且两个站点的前缀设置都关闭时，检查可跨站点。
+- **管理面板**　`assets/panel.html:3795,4583–4590,4706–4716,6259–6289` 的顶栏刷新按钮复用同源管理接口，使用管理密钥请求账号概览，在用量页另取统计。设置页有未保存更改时先提示。概览刷新和放行操作同步更新内存快照（`panel.go:398,522,631`）。
+
+`go.mod`、`go.sum` 和 c-shared 构建入口未变。未发现新增外发主机、文件写入目标或命令执行。测试文件仅核对身份和补丁，未在本地构建、加载插件或运行上游测试。
+
 ## cpa-workbuddy v0.2.2（增量）
 
 **通过**。中央提交 `0168063088e1027b9cb0904da5f11daf0a412118` 已批准 v0.2.1（`ebd6b0c8255a894e5dd3bbaac695840fb3e16e43`）。[正式版 v0.2.2](https://github.com/ygq-future/cpa-workbuddy/releases/tag/v0.2.2) 的轻量标签指向 [`586028d4a4b7eb9bf9757e48bf9a41694b7e6b55`](https://github.com/ygq-future/cpa-workbuddy/commit/586028d4a4b7eb9bf9757e48bf9a41694b7e6b55)。两端完整 Git 树与[官方变更清单](https://github.com/ygq-future/cpa-workbuddy/compare/ebd6b0c8255a894e5dd3bbaac695840fb3e16e43...586028d4a4b7eb9bf9757e48bf9a41694b7e6b55)一致。5 个提交涉及 18 个文件，已核验 32 个 Git blob，逐字节重建全部补丁。13 个非测试文件共新增 938 行、删除 75 行。
