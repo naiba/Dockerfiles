@@ -47,8 +47,8 @@
   "other_upstreams": [
     {
       "repository": "Willxup/cpa-usage-keeper",
-      "version": "v2.2.3",
-      "commit": "fc2ebd7830c274bc030982461f1b43b8202353c7",
+      "version": "v2.3.0",
+      "commit": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
       "conclusion": "通过"
     },
     {

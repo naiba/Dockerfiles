@@ -1,3 +1,23 @@
+# cpa-usage-keeper v2.3.0 静态源码审查
+
+**通过**。在中央 `Dockerfile.keeper` 的构建和运行范围内，未发现恶意代码或恶意依赖证据。
+
+中央提交 `4ffc94dc9244c8dbe69f545f1bd5e35bcfccacc7` 已批准 v2.2.3（`fc2ebd7830c274bc030982461f1b43b8202353c7`）。[正式版 v2.3.0](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.3.0) 的轻量标签指向 [`a09ff4bd9c8b73226abcdfb35bd578eee12f0d88`](https://github.com/Willxup/cpa-usage-keeper/commit/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88)。两端完整 Git 树与[官方变更清单](https://github.com/Willxup/cpa-usage-keeper/compare/fc2ebd7830c274bc030982461f1b43b8202353c7...a09ff4bd9c8b73226abcdfb35bd578eee12f0d88)一致。
+
+86 个提交涉及 283 个路径，其中 189 个为非测试路径。已核验 442 个 Git blob，逐字节重建 215 份补丁。其余 44 个文本文件直接比对两端源码，24 个二进制资源按格式和引用核对。
+
+## 数据流与依赖
+
+- **凭据授权**　[路由](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/api/router.go#L165-L202)将管理员授权和活动 Key 的查看入口分开。[授权事务](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/repository/credential_access.go#L123-L167)核对原授权和新增账号快照，再更新本地 SQLite 关联。原生 Key 的[明细和刷新权限](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/entities/cpa_api_key.go#L22-L23)默认关闭，可分别授权。删除 Key、移除凭据或替换账号时清理关联。
+- **查看范围**　[明细接口](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/api/key_credential_details.go#L23-L103)每次检查授权，返回凭据详情时清除文件路径、备注和最后聚合事件 ID。开启明细后可查看模型、错误、配额历史和请求记录。请求按所授权凭据的 OAuth `auth_index` 查询，可能包含其他 Key 使用同一凭据的记录。
+- **配额刷新**　[缓存和刷新接口](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/api/key_credentials.go#L78-L191)核对授权目标，缓存一次最多读取 50 个，手动刷新一次一个。[刷新任务](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/quota/refresh.go#L395-L439)调用[已有供应商处理器](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/quota/service.go#L321-L360)，未发现新增外发地址。
+- **年度回顾**　[管理员接口](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/api/wrapped.go#L17-L20)只读本地用量和配额数据。[客户端统计](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/internal/wrapped/highlights.go#L200-L217)将 User-Agent 归类为客户端 ID 和次数。[海报下载](https://github.com/Willxup/cpa-usage-keeper/blob/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88/web/src/features/wrapped/player/player.ts#L527-L579)由用户点击触发，浏览器通过 Canvas 和本地对象 URL 保存 PNG。图表、品牌映射和定价复制在前端处理。
+- **构建输入**　Go 模块、前端清单和锁文件、Vite 配置、容器构建及入口脚本未变。已核对 3 个静态 SVG 的元素与属性，以及 4 个 WOFF2、19 个 MP3 和 1 个仅改名的 WebP 的文件头与本地引用。未解码媒体。中央镜像继续设置 `RANKING_ENABLED=false`。
+
+本地仅做静态核验，未安装、构建或运行上游代码和测试。
+
+---
+
 # cpa-usage-keeper v2.2.3 静态源码审查
 
 **通过**。在中央 `Dockerfile.keeper` 的构建和运行范围内，未发现恶意代码或恶意依赖证据。

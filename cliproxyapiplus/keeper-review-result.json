@@ -1,43 +1,45 @@
 {
   "status": "通过",
   "repository": "Willxup/cpa-usage-keeper",
-  "tag": "v2.2.3",
-  "base": "b835dc560e3229ae7718e45231f6a900cbb30e15",
-  "candidate": "fc2ebd7830c274bc030982461f1b43b8202353c7",
-  "approved_at": "2026-12-18",
+  "tag": "v2.3.0",
+  "base": "fc2ebd7830c274bc030982461f1b43b8202353c7",
+  "candidate": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
+  "approved_at": "2026-12-28",
   "previous_review": {
-    "central_commit": "6598c1bbafd3cca97d1b366ed519e4c71a918870",
+    "central_commit": "4ffc94dc9244c8dbe69f545f1bd5e35bcfccacc7",
     "path": "cliproxyapiplus/keeper-review-result.json",
-    "sha256": "21c50c11c20a58f1891690a64b3edd955e6a503c3c627be4e4b0e06e73caa36e"
+    "sha256": "bbc943e6b4be5025cf429e6c92b71beb0956950f0c299d787643e32872df6c97"
   },
   "identity": {
-    "release": "https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.2.3",
+    "release": "https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.3.0",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "5836575005b93411a8329a9928323f7cb2c4e19c"
+    "tree": "5bfe5bcaf9cbbc85a67db71328010bd27dda9c52"
   },
   "scope": "Static malicious-code review within the central Dockerfile.keeper boundary (npm ci, vite build, CGO go build, Alpine runtime).",
   "coverage": {
-    "commits": 96,
-    "changed_paths": 253,
-    "non_test_paths": 167,
-    "sorted_paths_lf_sha256": "d35f0133a8fb949f8688ab65bd0994fe4f33979c63c60bdec8e2d3d9e8f7c63c",
-    "method": "Compared both complete Git trees with the official compare file list and patch counts. Verified candidate blobs and reconstructed baseline blobs for all non-test changes. Traced credential, network, database and browser data flows. Inspected the 20 new SVGs as XML."
+    "commits": 86,
+    "changed_paths": 283,
+    "non_test_paths": 189,
+    "sorted_paths_lf_sha256": "a568225c720321affdea738d42ea0433ab3024b5fe607f17c394f6dc61b16d84",
+    "verified_raw_blobs": 442,
+    "method": "Matched both complete Git trees against the official compare list. Reconstructed 215 supplied patches and compared 44 other text files directly from verified blobs. Checked 24 binary assets including one byte-identical WebP rename. Reviewed non-test changes by data flow."
   },
   "findings": [
-    "internal/cpa/dto/pluginquota/quota.go and internal/cpa/plugin_quota.go restrict plugin IDs to five mappings. The existing management client sends auth_index to the configured CPA with its management authorization. Diagnostic capture includes the response body and excludes request headers.",
-    "internal/api/router.go registers session aggregation and cycle plan overrides under adminProtected. Session aggregation reads local usage events. The web UI copies the root session ID on click. Cycle plan changes are scoped to the account and cycle in SQLite.",
-    "internal/ranking/client.go fetches day/week model insights from the existing ranking service without a request body or bearer secret. The central RANKING_ENABLED=false default prevents service and route registration.",
+    "internal/api/router.go separates administrator grants from active key viewer routes. internal/repository/credential_access.go checks the previous grants and new account snapshots in a SQLite transaction. Detail access and quota refresh default to false.",
+    "internal/api/key_credential_details.go filters request history by the granted OAuth auth_index. This can include other keys using the same credential. The detail response omits the path, note and last aggregated event ID.",
+    "internal/api/key_credentials.go checks grants for cache reads and single-target refreshes. internal/quota/refresh.go and service.go use the existing provider handlers.",
+    "internal/wrapped reads local usage and quota history for administrators. The browser uses bundled assets and exports a PNG through a local object URL on request. No new external destination identified.",
     "No evidence of malicious code or malicious dependencies in the reviewed increment."
   ],
   "dependency_review": {
     "go_modules_changed": 0,
-    "npm_lock_changed": true,
+    "npm_lock_changed": false,
     "npm_dependencies_changed": 0,
-    "detail": "Only engines.node >=24.23.0 was added to web/package.json and the lockfile root. Scripts, resolved packages, Vite configuration and docker-entrypoint.sh are unchanged."
+    "detail": "Go module files, npm manifests, Vite configuration, container build and entrypoint unchanged. The frontend uses local fonts, samples and brand icons."
   },
-  "local_verification": "After approval, built with Node 26.15.1 (npm ci --ignore-scripts, npm run build) and Go 1.27.5 (CGO, linux/arm64, glibc). Verified the embedded web/dist/index.html and v2.2.3-fc2ebd7 without running the server or upstream tests.",
+  "local_verification": "Static review only. Verified source identities, deltas, frontend imports, SVG elements, asset headers and pin consistency. No installation, local build, upstream execution or tests.",
   "history": [
     {
       "tag": "v2.2.0",
@@ -81,6 +83,12 @@
       "candidate": "b835dc560e3229ae7718e45231f6a900cbb30e15",
       "status": "通过",
       "approved_at": "2026-12-12"
+    },
+    {
+      "tag": "v2.2.3",
+      "candidate": "fc2ebd7830c274bc030982461f1b43b8202353c7",
+      "status": "通过",
+      "approved_at": "2026-12-18"
     }
   ]
 }
