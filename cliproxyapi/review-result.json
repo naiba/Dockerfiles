@@ -1,61 +1,60 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.39",
-  "commit": "3fd0027da3ff6dd85e2f8d9e5d07a7c0e0908789",
+  "version": "v8.1.40",
+  "commit": "d7cf8b619c3f817540e4b9ec5761bf1eec1cf7b2",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.38",
-    "commit": "41c5a700726273757b3b754fea054f6ebc31e68d",
-    "central_repository_commit": "b5f235c91b270c54b3a0016d6ab01db61efe0539",
-    "review_result_sha256": "a1a4ebf4b5b47d23a08c7024f36dc24e66b0ac2b8bedc2ae3993f48c4ee22f37"
+    "version": "v8.1.39",
+    "commit": "3fd0027da3ff6dd85e2f8d9e5d07a7c0e0908789",
+    "central_repository_commit": "f835873432b58c513653007c3e9be8e1070f304f",
+    "review_result_sha256": "7136f3539b5b4d56ddba85f47c1725e43fb20fdb503822a7d8ffe2e59b383aed"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.39",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.40",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "e1b9e65234725d07d0e5df6558d7488c56ebc13a"
+    "tree": "f5f778c09f53527ebea67f148781c94f86c7839a"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "Native loader and build settings unchanged. The host can route refresh to a matching active auth provider. Reviewed cpa-workbuddy v0.2.3 separately."
+    "cgo_review": "Native loader, CGO configuration and plugin pins unchanged. The host callback initializes the credential baseline and effective refresh time."
   },
   "coverage": {
-    "commits": 22,
-    "changed_paths": 126,
-    "non_test_paths": 81,
-    "non_test_additions": 3013,
-    "non_test_deletions": 1849,
-    "verified_raw_blobs": 223,
-    "reconstructed_patches": 126,
-    "sorted_paths_lf_sha256": "fb55bd927f9a5b80775a07b5735c366a4f16c92dac2ddc1b5b4174a702aaf6d5",
-    "non_test_go_diff_lines": 4792,
-    "method": "Matched both complete Git trees to the official comparison. Verified Git blob IDs and reconstructed every patch. Reviewed non-test changes by data flow, consolidating relocated code."
+    "commits": 6,
+    "changed_paths": 66,
+    "non_test_paths": 45,
+    "non_test_additions": 2395,
+    "non_test_deletions": 324,
+    "verified_raw_blobs": 89,
+    "sorted_paths_lf_sha256": "69ad6b8392beee8c79fe6bb667361c1d3ba1d4ac1199dcac58ce6218e0c56107",
+    "non_test_go_diff_lines": 2707,
+    "method": "Reconstructed both Git trees and matched the path delta to the official comparison. Verified both available sides of non-test paths by Git blob ID and compared them locally. Grouped relocated code by data flow."
   },
   "semantic_findings": [
-    "The v8 OAuth status handler reports the saved credential ID and adoption status. Session lookup uses the runtime credential and grant fingerprint. The extra case-insensitive file lookup is Windows-only.",
-    "For plugin-owned credentials without built-in renewal, eligible refreshes can pass storage JSON, metadata and attributes to the active matching plugin. The binding advisor receives candidate identifiers, providers and priorities with context values detached.",
-    "Antigravity account track headers use Cloud Code target checks or an exact configured or onboarding origin on applicable v1internal requests. Management and executor redirect handlers strip the header on untrusted targets.",
-    "Model publication, Claude field ordering, Gemini reasoning signature handling and Responses event renumbering operate on existing request, catalog and response data. No new outbound destination or command execution identified."
+    "Management field edits record credential intent. Under a file lock the store compares the baseline and disk credential kind and merges outer and nested SIWC updates separately. Conflicts can return HTTP 409.",
+    "Changes adopted from disk update the in-memory credential generation, refresh schedule, rejection and cooldown state. The clone ancestry map uses weak references and numeric identifiers.",
+    "Streaming and WebSocket errors use pool availability and retry hints to update Retry-After fields and numeric reset deadlines in existing response bodies.",
+    "Codex normalizes audio for the configured OpenAI API host or its regional subdomains. Vertex filters incompatible thought signatures during request processing and replay. No new outbound destination or command execution identified."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "CLIProxyAPI go.mod and go.sum, central Dockerfile, antigravity-priority and management panel pins unchanged. See plugins-review-result.json for cpa-workbuddy."
+    "note": "CLIProxyAPI go.mod and go.sum, central Dockerfile, plugin versions and management panel pin unchanged."
   },
   "other_upstreams": [
     {
       "repository": "Willxup/cpa-usage-keeper",
       "version": "v2.3.0",
       "commit": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "nicholas-fedor/watchtower",
       "version": "v1.26.0",
       "commit": "8debbc3270fad46386fa5e432906f13f4ef1e88e",
-      "conclusion": "无新版"
+      "conclusion": "通过"
     },
     {
       "repository": "ygq-future/antigravity-priority",
@@ -67,7 +66,7 @@
       "repository": "ygq-future/cpa-workbuddy",
       "version": "v0.2.3",
       "commit": "c7386f8a34fb6d684c86908d658bb1f7db7495da",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "router-for-me/Cli-Proxy-API-Management-Center",
@@ -77,7 +76,7 @@
     }
   ],
   "limitations": [
-    "Static malicious-code and dependency review of the central Linux image. Test files checked for identity and patch completeness only. No local builds, tests or service execution.",
+    "Static malicious-code and dependency review of the central Linux image. Test changes checked at tree and path level only. Sponsor artwork is outside the runtime review. No local builds, tests or service execution.",
     "Runtime configuration, external plugins and the behavior of configured Home and provider services are outside this source review."
   ]
 }
