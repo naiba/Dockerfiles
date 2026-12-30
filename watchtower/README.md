@@ -1,6 +1,6 @@
 # Watchtower
 
-中央镜像使用 [nicholas-fedor/watchtower v1.26.0](https://github.com/nicholas-fedor/watchtower/tree/8debbc3270fad46386fa5e432906f13f4ef1e88e) 的固定源码。[Actions](https://github.com/naiba/Dockerfiles/actions/workflows/watchtower.yml) 向 `ghcr.io/naiba-forks/watchtower` 发布 linux/amd64 和 linux/arm64，标签为 `v1.26.0-8debbc3`、`v1.26.0` 和 `latest`。
+中央镜像使用 [nicholas-fedor/watchtower v1.27.0](https://github.com/nicholas-fedor/watchtower/tree/bf607e4be3550fbf85976b51df3853efd12737bf) 的固定源码。[Actions](https://github.com/naiba/Dockerfiles/actions/workflows/watchtower.yml) 向 `ghcr.io/naiba-forks/watchtower` 发布 linux/amd64 和 linux/arm64，标签为 `v1.27.0-bf607e4`、`v1.27.0` 和 `latest`。
 
 ## 审查与构建
 

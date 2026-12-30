@@ -21,10 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  WATCHTOWER_TAG: v1.26.0
-  WATCHTOWER_COMMIT: 8debbc3270fad46386fa5e432906f13f4ef1e88e
+  WATCHTOWER_TAG: v1.27.0
+  WATCHTOWER_COMMIT: bf607e4be3550fbf85976b51df3853efd12737bf
   WATCHTOWER_IMAGE: ghcr.io/naiba-forks/watchtower
-  WATCHTOWER_IMAGE_VERSION: v1.26.0-8debbc3
+  WATCHTOWER_IMAGE_VERSION: v1.27.0-bf607e4
 
 jobs:
   build:

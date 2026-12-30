@@ -1,3 +1,19 @@
+# Watchtower v1.27.0 中央交付增量审查
+
+**通过**。在中央源码白名单、固定 Go 构建镜像与 scratch 运行环境内，未发现本次增量引入恶意代码或恶意依赖的证据。[已批准的 v1.26.0](https://github.com/naiba/Dockerfiles/blob/986055528046cbcb9d9d641c93d5830015c1f2e9/watchtower/incremental-review-evidence.json) 对应 `8debbc3270fad46386fa5e432906f13f4ef1e88e`。[正式版 v1.27.0](https://github.com/nicholas-fedor/watchtower/releases/tag/v1.27.0) 的附注标签对象 `ff96ecbdfda2011ffef8bec546be0dfb84cc7899` 解引用到 [`bf607e4be3550fbf85976b51df3853efd12737bf`](https://github.com/nicholas-fedor/watchtower/commit/bf607e4be3550fbf85976b51df3853efd12737bf)。
+
+[官方比较](https://github.com/nicholas-fedor/watchtower/compare/8debbc3270fad46386fa5e432906f13f4ef1e88e...bf607e4be3550fbf85976b51df3853efd12737bf) 含 103 个提交、284 项变更。重建两端 Git 树后按改名两端分别统计，共 285 个变更路径。中央构建白名单内的 74 个非测试路径共核对 145 个 Git blob，包含两份模块清单和 72 个 Go 文件。Go 增删合计 6,159 行，其中 9 个文件属于主程序未导入的模拟实现。
+
+- **认证与重定向**　`internal/api/auth/auth.go:118–178` 核验令牌并按凭据来源处理跨站请求。`internal/registry/auth/trust.go:300` 可通过 `REPO_REGISTRY` 限定环境凭据适用的仓库。`client.go:171` 在同主机、同协议、同有效端口或同主机 HTTP 80 升级至 HTTPS 443 时允许转发凭据。
+- **Git 构建**　`internal/update/rebuild/build.go:118` 从 `internal/git/auth.go:48–63` 获取 HTTPS 仓库凭据。`internal/container/image/build.go:100–152,208–244,290–324` 通过 Docker 守护进程的会话为 BuildKit 拉取源码，密钥按目标主机命名，后续构建另开不带密钥的会话。传统构建器仍接收含凭据的远程地址。BuildKit v0.35.2 从间接依赖转为直接依赖，版本未变。
+- **容器替换**　`internal/compose/apply/client.go:426,548` 按名称、标签和原容器状态移除或改名中断的替代实例，并处理需重新加入命名空间的服务。`internal/update/update.go:1211` 记录接受的镜像 ID。`internal/container/recreate/recreate.go:197–204,228` 检查新容器的镜像，必要时强制删除新容器及匿名卷，按镜像 ID 重建。
+- **自更新恢复**　`internal/update/selfupdate/ephemeral.go:232,450` 协调新旧实例。`rename.go:213,256` 可将旧实例的重启策略从 `unless-stopped` 暂改为 `always`，交接失败时尝试恢复原名、启动实例和还原策略。`orphan_recovery.go:168,247,301` 按替换链与镜像标记处理遗留实例。部分恢复步骤在调用取消后仍可限时执行。
+- **通知与依赖**　`internal/observability/notify/notifier.go:331` 和 `send.go:156,190` 使用配置的通知服务。Shoutrrr v0.29.0 的 `pkg/services/push/mqtt/mqtt_service.go:377–431` 与 `mqtt_connection.go:143–155` 按配置连接代理服务器并向指定主题发送报告。MQTT 传输改用 mqtt-client 及其 WebSocket 适配器和 coder/websocket。核对 3 项新增和 25 项升级依赖的来源、选定版本与校验和，静态导入范围涉及其中 26 项。
+
+Go 1.27.5、构建镜像摘要和源码白名单未变。静态导入按 Linux 双架构的文件与构建条件估算，未在本地构建、执行或测试上游。详见[增量证据](incremental-review-evidence.json)与[批准记录](review-approval.json)。
+
+---
+
 # Watchtower v1.26.0 中央交付增量审查
 
 **通过**。仅限中央源码白名单、固定 Go 构建镜像与 scratch 运行环境。[已批准的 v1.25.1](https://github.com/naiba/Dockerfiles/blob/39a849a8526946f5a0697352594375e7a41ebb7c/watchtower/incremental-review-evidence.json) 为 `1293c2992939d07eb1ea4c14b5044da97784753e`。[正式版 v1.26.0](https://github.com/nicholas-fedor/watchtower/releases/tag/v1.26.0) 的附注标签对象 `999432526974bab58b87befe8c27479d40a308c5` 解引用到 [`8debbc3270fad46386fa5e432906f13f4ef1e88e`](https://github.com/nicholas-fedor/watchtower/commit/8debbc3270fad46386fa5e432906f13f4ef1e88e)。
