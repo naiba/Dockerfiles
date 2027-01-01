@@ -1,47 +1,50 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.1.40",
-  "commit": "d7cf8b619c3f817540e4b9ec5761bf1eec1cf7b2",
+  "version": "v8.2.0",
+  "commit": "96d7d7bb7bbfbd0501eb384e91cca9237ca26ac6",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.39",
-    "commit": "3fd0027da3ff6dd85e2f8d9e5d07a7c0e0908789",
-    "central_repository_commit": "f835873432b58c513653007c3e9be8e1070f304f",
-    "review_result_sha256": "7136f3539b5b4d56ddba85f47c1725e43fb20fdb503822a7d8ffe2e59b383aed"
+    "version": "v8.1.40",
+    "commit": "d7cf8b619c3f817540e4b9ec5761bf1eec1cf7b2",
+    "central_repository_commit": "25c5df7263b074d22bc3092ee2bb27907b3db6d7",
+    "review_result_sha256": "aca6ecfdcf6e4ffb87653554ae911f348b99b0d94ca8002445cea1aefc51cdbf"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.40",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.2.0",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "f5f778c09f53527ebea67f148781c94f86c7839a"
+    "tree": "926e8e2121242c13294ba9aa7b2055bd0ffd0885"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "Native loader, CGO configuration and plugin pins unchanged. The host callback initializes the credential baseline and effective refresh time."
+    "cgo_review": "Native loader and CGO settings unchanged. Model refresh invokes registered plugin callbacks. Checked the model provider capability and credential flow against the two pinned plugins."
   },
   "coverage": {
-    "commits": 6,
-    "changed_paths": 66,
-    "non_test_paths": 45,
-    "non_test_additions": 2395,
-    "non_test_deletions": 324,
-    "verified_raw_blobs": 89,
-    "sorted_paths_lf_sha256": "69ad6b8392beee8c79fe6bb667361c1d3ba1d4ac1199dcac58ce6218e0c56107",
-    "non_test_go_diff_lines": 2707,
-    "method": "Reconstructed both Git trees and matched the path delta to the official comparison. Verified both available sides of non-test paths by Git blob ID and compared them locally. Grouped relocated code by data flow."
+    "commits": 29,
+    "compare_files": 160,
+    "changed_paths": 160,
+    "non_test_paths": 92,
+    "sorted_paths_lf_sha256": "94b7bf6d459aa91d5311d856b3863f9f92ddda02e73fa5bfc10b49e1348b4e54",
+    "verified_raw_blobs": 176,
+    "non_test_additions": 9056,
+    "non_test_deletions": 2057,
+    "non_test_go_diff_lines": 10967,
+    "method": "Reconstructed both complete Git trees, matched all changed paths to the official comparison and compared verified non-test blobs locally. Line counts use git diff --no-index --numstat for text files."
   },
   "semantic_findings": [
-    "Management field edits record credential intent. Under a file lock the store compares the baseline and disk credential kind and merges outer and nested SIWC updates separately. Conflicts can return HTTP 409.",
-    "Changes adopted from disk update the in-memory credential generation, refresh schedule, rejection and cooldown state. The clone ancestry map uses weak references and numeric identifiers.",
-    "Streaming and WebSocket errors use pool availability and retry hints to update Retry-After fields and numeric reset deadlines in existing response bodies.",
-    "Codex normalizes audio for the configured OpenAI API host or its regional subdomains. Vertex filters incompatible thought signatures during request processing and replay. No new outbound destination or command execution identified."
+    "Built-in management operations move to /v8/management. The TUI uses its existing base URL. Retired v0 routes are reserved against plugin registration. Management middleware protects model refresh.",
+    "OAuth reauthorization moves into sdk/auth. The management flow selects file compatibility, compares the target and login identities and reuses target file metadata.",
+    "Model refresh checks registration, enablement and fuse state. The host matches the provider and plugin ID before passing credential storage, metadata, attributes and an HTTP client to ModelsForAuth. Refresh registration uses WithSkipPersist.",
+    "The bundled WorkBuddy provider can fetch /v3/config and renew tokens at the selected WorkBuddy site. The bundled antigravity-priority plugin does not declare a model provider.",
+    "Claude continuity tracks request and response digests in bounded process memory. Gemini compaction disables function calls on the summary request and uses the existing executor. Other changes cover stream history selection, tool IDs, summary validation, usage reporting and transient Antigravity 404 cooldowns.",
+    "No evidence of malicious code or malicious dependencies in the reviewed increment."
   ],
   "dependency_review": {
     "changed_modules": 0,
-    "note": "CLIProxyAPI go.mod and go.sum, central Dockerfile, plugin versions and management panel pin unchanged."
+    "note": "go.mod and go.sum unchanged. New imports use the standard library, internal packages or existing modules. The central Dockerfile, plugins and management panel pins are unchanged."
   },
   "other_upstreams": [
     {
@@ -54,7 +57,7 @@
       "repository": "nicholas-fedor/watchtower",
       "version": "v1.27.0",
       "commit": "bf607e4be3550fbf85976b51df3853efd12737bf",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "ygq-future/antigravity-priority",
@@ -76,7 +79,7 @@
     }
   ],
   "limitations": [
-    "Static malicious-code and dependency review of the central Linux image. Test changes checked at tree and path level only. Sponsor artwork is outside the runtime review. No local builds, tests or service execution.",
-    "Runtime configuration, external plugins and the behavior of configured Home and provider services are outside this source review."
+    "Static malicious-code and dependency review of the central Linux image. Tests checked at tree and path level only. The sponsor PNG, upstream documentation and standalone model fetching command are outside the runtime review. No local build, test or execution of upstream code.",
+    "Runtime configuration, external plugins and behavior of remote services are outside this source review."
   ]
 }
