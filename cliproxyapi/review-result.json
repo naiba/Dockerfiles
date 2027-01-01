@@ -46,9 +46,9 @@
   "other_upstreams": [
     {
       "repository": "Willxup/cpa-usage-keeper",
-      "version": "v2.3.0",
-      "commit": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
-      "conclusion": "无新版"
+      "version": "v2.3.1",
+      "commit": "39806446347211c5f91bdacbba10cd603abbffa7",
+      "conclusion": "通过"
     },
     {
       "repository": "nicholas-fedor/watchtower",

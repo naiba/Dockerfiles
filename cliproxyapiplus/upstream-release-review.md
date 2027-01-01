@@ -1,3 +1,19 @@
+# cpa-usage-keeper v2.3.1 静态源码审查
+
+**通过**。在中央 `Dockerfile.keeper` 的构建和运行范围内，未发现恶意代码或恶意依赖证据。
+
+中央提交 `0a2f5b252ef3ecb75b8f90b2f0166554db234f1a` 记录的基线是 v2.3.0（`a09ff4bd9c8b73226abcdfb35bd578eee12f0d88`）。[正式版 v2.3.1](https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.3.1) 的轻量标签指向 [`39806446347211c5f91bdacbba10cd603abbffa7`](https://github.com/Willxup/cpa-usage-keeper/commit/39806446347211c5f91bdacbba10cd603abbffa7)。重建两端 Git 树并核对[官方变更清单](https://github.com/Willxup/cpa-usage-keeper/compare/a09ff4bd9c8b73226abcdfb35bd578eee12f0d88...39806446347211c5f91bdacbba10cd603abbffa7)。63 个提交涉及 213 项变更，其中一次测试文件改名计入新旧两个路径，合计 214 个路径。134 个非测试路径对应 255 个已核验的 Git blob。
+
+## 数据流与依赖
+
+- **状态轮询**　[用量页](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/pages/UsagePage.tsx#L1370-L1394)在页面可见时立即读取状态，随后每 60 秒刷新一次。[请求函数](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/lib/api.ts#L1185-L1187)沿用应用基路径下的 `/api/v1/status`。页面隐藏或卸载时清除计时器并取消请求。
+- **通知和重试**　[通知队列](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/stores/useNotificationStore.ts#L23-L43)在内存中按键去重，最多保留三条。[通知组件](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/components/ui/ToastViewport.tsx#L74-L86)将消息作为文本渲染。用户点击后，[重试回调](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/hooks/useScopedToast.ts#L12-L33)调用页面提供的函数。[定价写入后的重试](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/components/usage/pricing/reportPricingWrite.ts#L8-L17)重新读取定价数据。
+- **凭据和排行**　凭据、配额和请求列表区分缓存数据、刷新失败和费用重算状态。[排行榜同步](https://github.com/Willxup/cpa-usage-keeper/blob/39806446347211c5f91bdacbba10cd603abbffa7/web/src/components/usage/ranking/RankingParticipationCard.tsx#L304)仍由按钮触发，中央镜像保留 `RANKING_ENABLED=false`。未见新增外发地址。
+
+中央构建输入的变动仅在 `web/src/`。Go 后端、入口脚本、模块清单、前端依赖、锁文件和构建配置均未变。上游三个工作流、测试和夹具不进入交付产物。本次仅做静态审查，未在本地安装、构建、运行上游代码或执行测试。
+
+---
+
 # cpa-usage-keeper v2.3.0 静态源码审查
 
 **通过**。在中央 `Dockerfile.keeper` 的构建和运行范围内，未发现恶意代码或恶意依赖证据。

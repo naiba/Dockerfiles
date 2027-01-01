@@ -1,45 +1,47 @@
 {
   "status": "通过",
   "repository": "Willxup/cpa-usage-keeper",
-  "tag": "v2.3.0",
-  "base": "fc2ebd7830c274bc030982461f1b43b8202353c7",
-  "candidate": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
-  "approved_at": "2026-12-28",
+  "tag": "v2.3.1",
+  "base": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
+  "candidate": "39806446347211c5f91bdacbba10cd603abbffa7",
+  "approved_at": "2027-01-01",
   "previous_review": {
-    "central_commit": "4ffc94dc9244c8dbe69f545f1bd5e35bcfccacc7",
+    "central_commit": "0a2f5b252ef3ecb75b8f90b2f0166554db234f1a",
     "path": "cliproxyapiplus/keeper-review-result.json",
-    "sha256": "bbc943e6b4be5025cf429e6c92b71beb0956950f0c299d787643e32872df6c97"
+    "sha256": "41247bb275346f1884ab6b97aedcdf3438ca0a2f4f823737c373dbe9a22b89ca"
   },
   "identity": {
-    "release": "https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.3.0",
+    "release": "https://github.com/Willxup/cpa-usage-keeper/releases/tag/v2.3.1",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "5bfe5bcaf9cbbc85a67db71328010bd27dda9c52"
+    "tree": "c268602a44eb4d6225c49b877b6e265b44184f32"
   },
   "scope": "Static malicious-code review within the central Dockerfile.keeper boundary (npm ci, vite build, CGO go build, Alpine runtime).",
   "coverage": {
-    "commits": 86,
-    "changed_paths": 283,
-    "non_test_paths": 189,
-    "sorted_paths_lf_sha256": "a568225c720321affdea738d42ea0433ab3024b5fe607f17c394f6dc61b16d84",
-    "verified_raw_blobs": 442,
-    "method": "Matched both complete Git trees against the official compare list. Reconstructed 215 supplied patches and compared 44 other text files directly from verified blobs. Checked 24 binary assets including one byte-identical WebP rename. Reviewed non-test changes by data flow."
+    "commits": 63,
+    "compare_files": 213,
+    "changed_paths": 214,
+    "non_test_paths": 134,
+    "sorted_paths_lf_sha256": "42125a966eaa26a4e2d9d0be23b889d072bdcaa9f09d1ed92159b935ed80e974",
+    "verified_raw_blobs": 255,
+    "non_test_additions": 2474,
+    "non_test_deletions": 2077,
+    "method": "Reconstructed both complete Git trees, matched all changed paths to the official comparison and compared verified non-test blobs locally. Line counts use git diff --no-index --numstat for text files."
   },
   "findings": [
-    "internal/api/router.go separates administrator grants from active key viewer routes. internal/repository/credential_access.go checks the previous grants and new account snapshots in a SQLite transaction. Detail access and quota refresh default to false.",
-    "internal/api/key_credential_details.go filters request history by the granted OAuth auth_index. This can include other keys using the same credential. The detail response omits the path, note and last aggregated event ID.",
-    "internal/api/key_credentials.go checks grants for cache reads and single-target refreshes. internal/quota/refresh.go and service.go use the existing provider handlers.",
-    "internal/wrapped reads local usage and quota history for administrators. The browser uses bundled assets and exports a PNG through a local object URL on request. No new external destination identified.",
+    "UsagePage.tsx polls fetchStatus every 60 seconds while visible. The existing apiPath helper resolves /api/v1/status under the application base path. Cleanup clears the interval and aborts the current request.",
+    "useNotificationStore keeps up to three distinct notifications in memory. ToastViewport renders messages as text. Scoped retry actions invoke page callbacks on user clicks, including status reads and pricing reloads.",
+    "Credential lists, quota and request feeds distinguish cached data from refresh errors. Ranking synchronization remains behind the existing user action. The central image still sets RANKING_ENABLED=false.",
     "No evidence of malicious code or malicious dependencies in the reviewed increment."
   ],
   "dependency_review": {
     "go_modules_changed": 0,
     "npm_lock_changed": false,
     "npm_dependencies_changed": 0,
-    "detail": "Go module files, npm manifests, Vite configuration, container build and entrypoint unchanged. The frontend uses local fonts, samples and brand icons."
+    "detail": "Only web/src changed within the central build inputs. Go module files, npm manifests and lockfile, build configuration, backend and entrypoint are unchanged. New components use existing frontend imports."
   },
-  "local_verification": "Static review only. Verified source identities, deltas, frontend imports, SVG elements, asset headers and pin consistency. No installation, local build, upstream execution or tests.",
+  "local_verification": "Static source, import, request and pin checks. The 213 comparison entries include a test rename. Of 214 paths, 80 are tests or fixtures. The three upstream workflows are outside the image. No installation, execution, local build or tests.",
   "history": [
     {
       "tag": "v2.2.0",
@@ -89,6 +91,12 @@
       "candidate": "fc2ebd7830c274bc030982461f1b43b8202353c7",
       "status": "通过",
       "approved_at": "2026-12-18"
+    },
+    {
+      "tag": "v2.3.0",
+      "candidate": "a09ff4bd9c8b73226abcdfb35bd578eee12f0d88",
+      "status": "通过",
+      "approved_at": "2026-12-28"
     }
   ]
 }
