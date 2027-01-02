@@ -1,45 +1,45 @@
 {
   "schema_version": 2,
   "repository": "router-for-me/CLIProxyAPI",
-  "version": "v8.2.0",
-  "commit": "96d7d7bb7bbfbd0501eb384e91cca9237ca26ac6",
+  "version": "v8.2.1",
+  "commit": "42fa4673614f7f755089eb2e0f962d6a14085bb2",
   "conclusion": "通过",
   "approved_baseline": {
-    "version": "v8.1.40",
-    "commit": "d7cf8b619c3f817540e4b9ec5761bf1eec1cf7b2",
-    "central_repository_commit": "25c5df7263b074d22bc3092ee2bb27907b3db6d7",
-    "review_result_sha256": "aca6ecfdcf6e4ffb87653554ae911f348b99b0d94ca8002445cea1aefc51cdbf"
+    "version": "v8.2.0",
+    "commit": "96d7d7bb7bbfbd0501eb384e91cca9237ca26ac6",
+    "central_repository_commit": "5f3368d888bc21d346c9900025412f73a96de458",
+    "review_result_sha256": "c84f431b30cb92e2913f9057fe329e4e957eade1aa933090aae4e04b50acc39d"
   },
   "identity": {
-    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.2.0",
+    "release": "https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.2.1",
     "ref_type": "commit",
     "draft": false,
     "prerelease": false,
-    "tree": "926e8e2121242c13294ba9aa7b2055bd0ffd0885"
+    "tree": "25f7643d51b6f06ece07700ed5dfa8e0b66d4db3"
   },
   "central_boundary": {
     "builder": "golang:1.27-trixie (CGO_ENABLED=1 GOOS=linux, ./cmd/server/)",
     "runtime": "debian:trixie-slim (glibc), linux/amd64 and linux/arm64",
-    "cgo_review": "Native loader and CGO settings unchanged. Model refresh invokes registered plugin callbacks. Checked the model provider capability and credential flow against the two pinned plugins."
+    "cgo_review": "Native loader, build flags and bundled plugins unchanged. Home startup retries fetch the plugin plan. Installation remains outside the retry loop."
   },
   "coverage": {
-    "commits": 29,
-    "compare_files": 160,
-    "changed_paths": 160,
-    "non_test_paths": 92,
-    "sorted_paths_lf_sha256": "94b7bf6d459aa91d5311d856b3863f9f92ddda02e73fa5bfc10b49e1348b4e54",
-    "verified_raw_blobs": 176,
-    "non_test_additions": 9056,
-    "non_test_deletions": 2057,
-    "non_test_go_diff_lines": 10967,
-    "method": "Reconstructed both complete Git trees, matched all changed paths to the official comparison and compared verified non-test blobs locally. Line counts use git diff --no-index --numstat for text files."
+    "commits": 12,
+    "compare_files": 75,
+    "changed_paths": 75,
+    "non_test_paths": 48,
+    "sorted_paths_lf_sha256": "a3e4566624c2109b20f90e3bb622d86178a350a9e9a1bb1cf30a1cd38a8cf5ea",
+    "verified_raw_blobs": 91,
+    "non_test_additions": 4183,
+    "non_test_deletions": 708,
+    "non_test_go_diff_lines": 4879,
+    "method": "Reconstructed both complete Git trees, matched all changed paths to the official comparison and compared verified non-test blobs locally. Line counts use git diff --no-index for text files."
   },
   "semantic_findings": [
-    "Built-in management operations move to /v8/management. The TUI uses its existing base URL. Retired v0 routes are reserved against plugin registration. Management middleware protects model refresh.",
-    "OAuth reauthorization moves into sdk/auth. The management flow selects file compatibility, compares the target and login identities and reuses target file metadata.",
-    "Model refresh checks registration, enablement and fuse state. The host matches the provider and plugin ID before passing credential storage, metadata, attributes and an HTTP client to ModelsForAuth. Refresh registration uses WithSkipPersist.",
-    "The bundled WorkBuddy provider can fetch /v3/config and renew tokens at the selected WorkBuddy site. The bundled antigravity-priority plugin does not declare a model provider.",
-    "Claude continuity tracks request and response digests in bounded process memory. Gemini compaction disables function calls on the summary request and uses the existing executor. Other changes cover stream history selection, tool IDs, summary validation, usage reporting and transient Antigravity 404 cooldowns.",
+    "Home startup retries configuration and plugin plan reads. Certificate enrollment retries only the TCP dial. Runtime plugin status reports use the existing Home client.",
+    "Failover uses discovered nodes, the seed or a recent working node. A claimed rebalance target is probed for configuration and membership revision. Dispatch can wait for a replacement before RPOP.",
+    "Graceful shutdown drains active work and flushes releases before attempting CLUSTER LEAVE. The client consumes a negotiated receipt once and sends it to the current Home.",
+    "Claude translation holds dropped fields and web search history in request context. Streaming and buffered responses feed format-specific digests and predecessor IDs into the bounded in-memory history.",
+    "Codex collaboration schemas are prepared per attempt or Copilot route. Model lookup can pass request headers to the configured Home via the existing GetModels call. The changes edit tool declarations without executing those tools.",
     "No evidence of malicious code or malicious dependencies in the reviewed increment."
   ],
   "dependency_review": {
@@ -51,7 +51,7 @@
       "repository": "Willxup/cpa-usage-keeper",
       "version": "v2.3.1",
       "commit": "39806446347211c5f91bdacbba10cd603abbffa7",
-      "conclusion": "通过"
+      "conclusion": "无新版"
     },
     {
       "repository": "nicholas-fedor/watchtower",
@@ -79,7 +79,7 @@
     }
   ],
   "limitations": [
-    "Static malicious-code and dependency review of the central Linux image. Tests checked at tree and path level only. The sponsor PNG, upstream documentation and standalone model fetching command are outside the runtime review. No local build, test or execution of upstream code.",
+    "Static malicious-code and dependency review of the central Linux image. Tests checked at tree and path level only. Removed sponsor content and the Windows-only Winsock helper are outside the runtime scope. No local build, test or execution of upstream code.",
     "Runtime configuration, external plugins and behavior of remote services are outside this source review."
   ]
 }
